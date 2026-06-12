@@ -1,0 +1,10 @@
+wasmtime
+numpy
+nodriver
+drissionpage
+setuptools
+uvicorn
+fastapi
+python-dotenv
+requests
+curl_cffi
