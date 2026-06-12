@@ -202,6 +202,13 @@ class DeepSeekAPI:
         if not chat_session_id or not isinstance(chat_session_id, str):
             raise ValueError("Chat session ID must be a non-empty string")
 
+        # Ensure parent_message_id is an integer if it's numeric (expected as u32 by API)
+        try:
+            if parent_message_id is not None:
+                parent_message_id = int(parent_message_id)
+        except (ValueError, TypeError):
+            pass
+
         json_data = {
             'chat_session_id': chat_session_id,
             'parent_message_id': parent_message_id,
@@ -288,13 +295,25 @@ class DeepSeekAPI:
                             response_data = data['v']['response']
                             fragments = response_data.get('fragments', [])
 
-                            for fragment in fragments:
-                                if fragment.get('type') == 'RESPONSE':
+                            if fragments:
+                                for fragment in fragments:
+                                    if fragment.get('type') == 'RESPONSE':
+                                        yield {
+                                            'type': 'content',
+                                            'content': fragment.get('content', ''),
+                                            'fragment_id': fragment.get('id'),
+                                            'stage_id': fragment.get('stage_id')
+                                        }
+                            else:
+                                # Threaded conversations send initial content
+                                # directly on the response object, not in fragments
+                                direct_content = response_data.get('content')
+                                if direct_content:
+                                    current_content = direct_content
                                     yield {
                                         'type': 'content',
-                                        'content': fragment.get('content', ''),
-                                        'fragment_id': fragment.get('id'),
-                                        'stage_id': fragment.get('stage_id')
+                                        'content': direct_content,
+                                        'full_content': current_content
                                     }
 
                         elif 'o' in data and 'p' in data:
@@ -302,10 +321,13 @@ class DeepSeekAPI:
                             op = data['o']
                             path = data['p']
 
-                            if op == 'APPEND' and path == 'response/fragments/-1/content':
-                                # Content append operation
+                            if (op == 'APPEND' or op == 'SET') and path.endswith('/content'):
+                                # Content update operation
                                 if 'v' in data:
-                                    current_content += data['v']
+                                    if op == 'SET' and not current_content:
+                                        current_content = data['v']
+                                    else:
+                                        current_content += data['v']
                                     yield {
                                         'type': 'content',
                                         'content': data['v'],
@@ -325,7 +347,23 @@ class DeepSeekAPI:
                             elif op == 'BATCH' and 'v' in data:
                                 # Batch operations
                                 for operation in data['v']:
-                                    if operation.get('p') == 'response/status' and operation.get('v') == 'FINISHED':
+                                    op_b = operation.get('o')
+                                    path_b = operation.get('p')
+                                    val_b = operation.get('v')
+
+                                    if (op_b == 'APPEND' or op_b == 'SET') and path_b and path_b.endswith('/content'):
+                                        if val_b:
+                                            if op_b == 'SET' and not current_content:
+                                                current_content = val_b
+                                            else:
+                                                current_content += val_b
+                                            yield {
+                                                'type': 'content',
+                                                'content': val_b,
+                                                'full_content': current_content
+                                            }
+
+                                    if op_b == 'SET' and path_b == 'response/status' and val_b == 'FINISHED':
                                         yield {
                                             'type': 'status',
                                             'status': 'FINISHED'
