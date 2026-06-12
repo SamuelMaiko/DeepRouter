@@ -69,120 +69,61 @@ $env:DEEPSEEK_TOKEN="your_token_here"
 
 ## Running
 
-### Interactive CLI chat
-
-```bash
-python interactive_chat.py
-```
-
 ### OpenAI-compatible proxy server
 
 ```bash
 python proxy.py
 ```
 
-> **Note:** Best results with Python below 3.12. Compatibility issues may occur on newer versions.
-
 ---
 
 ## API Reference
 
-The proxy runs at `http://localhost:3000`. All endpoints require the bearer token `Waguri-san`.
-
-### `POST /history` — Toggle conversation history
-
-```bash
-# Enable
-curl -X POST http://localhost:3000/history \
-  -H "Authorization: Bearer Waguri-san" \
-  -H "Content-Type: application/json" \
-  -d '{"enable": true}'
-
-# Disable
-curl -X POST http://localhost:3000/history \
-  -H "Authorization: Bearer Waguri-san" \
-  -H "Content-Type: application/json" \
-  -d '{"enable": false}'
-```
-
-### `POST /new` — Create a new session
-
-```bash
-curl -X POST http://localhost:3000/new \
-  -H "Authorization: Bearer Waguri-san"
-```
+The proxy runs at `http://localhost:3000`. All endpoints require the bearer token configured via `PROXY_API_KEY` (default is `Waguri-san`).
 
 ### `POST /v1/chat/completions` — Chat completions (OpenAI format)
 
-Supports `deepseek-chat` and `deepseek-reasoner` models, with optional thinking and web search.
+Supports `deepseek-chat` and `deepseek-reasoner` models, with optional thinking, web search, and persistent session threading.
 
-**Non-streaming with thinking + search:**
+**Request Body Parameters:**
+- `model` (string): `deepseek-chat` or `deepseek-reasoner`.
+- `messages` (array): The array of message objects.
+- `thinking` (boolean): Whether to enable DeepThink (for reasoning).
+- `search` (boolean): Whether to enable web search.
+- `stream` (boolean): Toggle response streaming.
+- `session_id` (string, optional): A unique identifier (e.g. user ID or UUID). If passed, the proxy will persist the conversation history in the PostgreSQL database and preserve the context thread across requests.
 
-```bash
-curl -X POST http://localhost:3000/v1/chat/completions \
-  -H "Authorization: Bearer Waguri-san" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "deepseek-reasoner",
-    "messages": [{"role": "user", "content": "What is the latest news about AI?"}],
-    "thinking": true,
-    "search": true,
-    "stream": false
-  }'
-```
-
-**Streaming with thinking + search:**
+**Example Request with `session_id`:**
 
 ```bash
-curl -X POST http://localhost:3000/v1/chat/completions \
-  -H "Authorization: Bearer Waguri-san" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "deepseek-reasoner",
-    "messages": [{"role": "user", "content": "Explain quantum computing in simple terms"}],
-    "thinking": true,
-    "search": true,
-    "stream": true
-  }'
-```
-
-### Multi-turn conversation example
-
-Enable history first, then send messages sequentially — the model retains context across requests.
-
-```bash
-# Step 1: Enable history
-curl -X POST http://localhost:3000/history \
-  -H "Authorization: Bearer Waguri-san" \
-  -H "Content-Type: application/json" \
-  -d '{"enable": true}'
-
-# Step 2: First message
 curl -X POST http://localhost:3000/v1/chat/completions \
   -H "Authorization: Bearer Waguri-san" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "deepseek-chat",
+    "session_id": "user-session-123",
     "messages": [{"role": "user", "content": "My name is John"}],
     "thinking": false,
     "search": false,
     "stream": false
   }'
+```
 
-# Step 3: Follow-up — model should remember the name
+**Follow-up Request (continues conversation context):**
+
+```bash
 curl -X POST http://localhost:3000/v1/chat/completions \
   -H "Authorization: Bearer Waguri-san" \
   -H "Content-Type: application/json" \
   -d '{
     "model": "deepseek-chat",
+    "session_id": "user-session-123",
     "messages": [{"role": "user", "content": "What is my name?"}],
     "thinking": false,
     "search": false,
     "stream": false
   }'
 ```
-
-> The second request should return "John" — history is preserved across calls.
 
 ---
 
