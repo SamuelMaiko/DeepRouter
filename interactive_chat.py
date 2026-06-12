@@ -2,6 +2,8 @@ import os
 import sys
 import json
 from pathlib import Path
+from dotenv import load_dotenv
+load_dotenv()
 from api import DeepSeekAPI
 
 def clear_screen():
