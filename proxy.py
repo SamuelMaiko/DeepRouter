@@ -17,9 +17,13 @@ Setup:
 """
 
 import os, sys, json, time, uuid, threading, logging
+from dotenv import load_dotenv
+load_dotenv()
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from socketserver import ThreadingMixIn
 from urllib.parse import urlparse, parse_qs
+import psycopg2
+from psycopg2.extras import DictCursor
 
 # ── import api.py (same directory) ───────────────────────────────────────────
 try:
@@ -41,6 +45,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s  %(levelname)-8s  %(message)s",
     datefmt="%H:%M:%S",
+    force=True
 )
 log = logging.getLogger("ds-proxy")
 
@@ -66,6 +71,64 @@ def get_api():
             _api = DeepSeekAPI(DEEPSEEK_TOKEN)
             log.info("DeepSeekAPI ready")
     return _api
+
+# ── session persistence (Postgres) ─────────────────────────────────────────────
+class PostgresSessionManager:
+    def __init__(self):
+        self.db_url = os.getenv("DATABASE_URL")
+        if not self.db_url:
+            log.warning("DATABASE_URL not set, falling back to stateless mode.")
+        else:
+            # Mask password for safe logging
+            masked_url = self.db_url.split('@')[-1] if '@' in self.db_url else self.db_url
+            print(f"\033[95m[DB-INIT] Connecting to database: {masked_url}\033[0m")
+            self._init_db()
+
+    def _get_conn(self):
+        return psycopg2.connect(self.db_url, sslmode='prefer')
+
+    def _init_db(self):
+        try:
+            with self._get_conn() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        CREATE TABLE IF NOT EXISTS wa_sessions (
+                            wa_id TEXT PRIMARY KEY,
+                            ds_id TEXT NOT NULL,
+                            par_id TEXT
+                        );
+                    """)
+                conn.commit()
+            print("\033[92m[DB-INIT] Success: wa_sessions table is ready.\033[0m")
+        except Exception as e:
+            log.error(f"Failed to initialize Postgres DB: {e}")
+
+    def get_session(self, session_id):
+        if not self.db_url: return None
+        try:
+            with self._get_conn() as conn:
+                with conn.cursor(cursor_factory=DictCursor) as cur:
+                    cur.execute("SELECT ds_id, par_id FROM wa_sessions WHERE wa_id = %s", (session_id,))
+                    return cur.fetchone()
+        except Exception as e:
+            log.error(f"DB Read Error: {e}")
+            return None
+
+    def save_session(self, session_id, ds_id, par_id):
+        if not self.db_url: return
+        try:
+            with self._get_conn() as conn:
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        INSERT INTO wa_sessions (wa_id, ds_id, par_id)
+                        VALUES (%s, %s, %s)
+                        ON CONFLICT (wa_id) DO UPDATE SET ds_id = EXCLUDED.ds_id, par_id = EXCLUDED.par_id;
+                    """, (session_id, ds_id, par_id))
+                conn.commit()
+        except Exception as e:
+            log.error(f"DB Write Error: {e}")
+
+_sm = PostgresSessionManager()
 
 # ── history state ─────────────────────────────────────────────────────────────
 _hl           = threading.Lock()
