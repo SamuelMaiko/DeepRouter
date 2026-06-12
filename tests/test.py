@@ -1,6 +1,8 @@
 import os
 import sys
 from pathlib import Path
+from dotenv import load_dotenv
+load_dotenv()
 
 # Import from api.py
 from api import DeepSeekAPI
