@@ -1,0 +1,215 @@
+import json
+import logging
+from django.http import StreamingHttpResponse, JsonResponse
+from rest_framework.views import APIView
+from rest_framework import status
+from a_proxy.models import APIKey, DeepSeekToken, ConversationSession
+from a_proxy.utils.api import DeepSeekAPI
+
+log = logging.getLogger("ds-proxy")
+
+class ChatCompletionsView(APIView):
+    """
+    OpenAI-compatible streaming and blocking completion view.
+    Authorized via Bearer ds-sk-live-... custom API Key.
+    """
+    authentication_classes = []  # Bypass default SimpleJWT / Session authentication
+    permission_classes = []      # Handle custom API key validation manually
+
+    def post(self, request):
+        # 1. Validate custom API key
+        auth_header = request.headers.get("Authorization", "")
+        if not auth_header.startswith("Bearer "):
+            return JsonResponse({"error": {"message": "Bearer API Key required", "type": "authentication_error"}}, status=status.HTTP_401_UNAUTHORIZED)
+        
+        raw_key = auth_header.split(" ")[1]
+        key_hash = APIKey.hash_key(raw_key)
+
+        try:
+            api_key_obj = APIKey.objects.get(key_hash=key_hash, is_active=True)
+        except APIKey.DoesNotExist:
+            return JsonResponse({"error": {"message": "Invalid or inactive API Key", "type": "authentication_error"}}, status=status.HTTP_401_UNAUTHORIZED)
+
+        user = api_key_obj.user
+
+        # 2. Parse request payload
+        body = request.data
+        messages = body.get("messages", [])
+        model = body.get("model", "deepseek-chat")
+        stream = body.get("stream", True)
+        thinking = (
+            body.get("thinking", False) or
+            body.get("deepThink", False) or
+            model == "deepseek-reasoner"
+        )
+        search = body.get("search", False)
+        session_id = body.get("session_id")
+
+        raw_prompt = messages[-1].get("content", "") if messages else ""
+        if isinstance(raw_prompt, list):
+            prompt = "\n".join(p["text"] for p in raw_prompt if p.get("type") == "text")
+        else:
+            prompt = raw_prompt or " "
+
+        # 3. Retrieve or assign conversation session
+        chat_session = None
+        ds_token_obj = None
+
+        if session_id:
+            try:
+                chat_session = ConversationSession.objects.get(user=user, session_id=session_id)
+                ds_token_obj = chat_session.ds_token
+            except ConversationSession.DoesNotExist:
+                pass
+
+        # If no session or no assigned token, we must assign a DeepSeek token from the pool
+        if not ds_token_obj:
+            # Get an active token, ordered by last_used_at (least recently used)
+            ds_token_obj = DeepSeekToken.objects.filter(is_active=True).order_by('last_used_at').first()
+            if not ds_token_obj:
+                return JsonResponse({"error": {"message": "No active DeepSeek account tokens available in pool", "type": "server_error"}}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+        # Update last_used_at timestamp on token
+        from django.utils import timezone
+        ds_token_obj.last_used_at = timezone.now()
+        ds_token_obj.save()
+
+        # Initialize API client with the selected token
+        try:
+            api = DeepSeekAPI(ds_token_obj.token_value)
+        except Exception as e:
+            return JsonResponse({"error": {"message": f"Failed to initialize DeepSeek client: {str(e)}", "type": "server_error"}}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+        # Create DeepSeek session if not exists
+        if not chat_session:
+            try:
+                ds_chat_session_id = api.create_chat_session()
+                if session_id:
+                    chat_session = ConversationSession.objects.create(
+                        user=user,
+                        session_id=session_id,
+                        ds_chat_session_id=ds_chat_session_id,
+                        ds_token=ds_token_obj
+                    )
+            except Exception as e:
+                return JsonResponse({"error": {"message": f"Failed to create DeepSeek chat session: {str(e)}", "type": "upstream_error"}}, status=status.HTTP_502_BAD_GATEWAY)
+        else:
+            ds_chat_session_id = chat_session.ds_chat_session_id
+
+        # 4. Invoke API completions
+        parent_id = chat_session.parent_message_id if chat_session else None
+
+        if stream:
+            return self._stream_response(api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search)
+        else:
+            return self._block_response(api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search)
+
+    def _stream_response(self, api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search):
+        import uuid
+        import time
+        
+        rid = "chatcmpl-" + uuid.uuid4().hex
+        created = int(time.time())
+
+        def event_generator():
+            # Role payload
+            yield f"data: {json.dumps({'id': rid, 'object': 'chat.completion.chunk', 'created': created, 'model': model, 'choices': [{'index': 0, 'delta': {'role': 'assistant', 'content': ''}, 'finish_reason': None}]})}\n\n"
+
+            params = {
+                "chat_session_id": ds_chat_session_id,
+                "prompt": prompt,
+                "thinking_enabled": thinking,
+                "search_enabled": search,
+            }
+            if parent_id is not None:
+                params["parent_message_id"] = parent_id
+
+            try:
+                for chunk in api.chat_completion(**params):
+                    ctype = chunk.get("type", "")
+
+                    if ctype == "ready":
+                        mid = chunk.get("response_message_id")
+                        if mid and chat_session:
+                            chat_session.parent_message_id = mid
+                            chat_session.save()
+
+                    if ctype != "content":
+                        continue
+
+                    text = chunk.get("content", "")
+                    if not text:
+                        continue
+
+                    chunk_data = {
+                        "id": rid,
+                        "object": "chat.completion.chunk",
+                        "created": created,
+                        "model": model,
+                        "choices": [{
+                            "index": 0,
+                            "delta": {"content": text},
+                            "finish_reason": None
+                        }]
+                    }
+                    yield f"data: {json.dumps(chunk_data)}\n\n"
+
+            except Exception as e:
+                yield f"data: {json.dumps({'error': {'message': str(e), 'type': 'upstream_error'}})}\n\n"
+                return
+
+            # Stop payload
+            yield f"data: {json.dumps({'id': rid, 'object': 'chat.completion.chunk', 'created': created, 'model': model, 'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}]})}\n\n"
+            yield "data: [DONE]\n\n"
+
+        return StreamingHttpResponse(event_generator(), content_type="text/event-stream")
+
+    def _block_response(self, api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search):
+        import uuid
+        import time
+
+        params = {
+            "chat_session_id": ds_chat_session_id,
+            "prompt": prompt,
+            "thinking_enabled": thinking,
+            "search_enabled": search,
+        }
+        if parent_id is not None:
+            params["parent_message_id"] = parent_id
+
+        parts = []
+        try:
+            for chunk in api.chat_completion(**params):
+                ctype = chunk.get("type", "")
+                if ctype == "ready":
+                    mid = chunk.get("response_message_id")
+                    if mid and chat_session:
+                        chat_session.parent_message_id = mid
+                        chat_session.save()
+                if ctype == "content":
+                    text = chunk.get("content", "")
+                    if text:
+                        parts.append(text)
+        except Exception as e:
+            return JsonResponse({"error": {"message": str(e), "type": "upstream_error"}}, status=status.HTTP_502_BAD_GATEWAY)
+
+        answer = "".join(parts)
+        pt = len(prompt.split())
+        ct = len(answer.split())
+
+        return JsonResponse({
+            "id": "chatcmpl-" + uuid.uuid4().hex,
+            "object": "chat.completion",
+            "created": int(time.time()),
+            "model": model,
+            "choices": [{
+                "index": 0,
+                "message": {"role": "assistant", "content": answer},
+                "finish_reason": "stop"
+            }],
+            "usage": {
+                "prompt_tokens": pt,
+                "completion_tokens": ct,
+                "total_tokens": pt + ct
+            }
+        })
