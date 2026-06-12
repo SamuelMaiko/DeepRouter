@@ -188,10 +188,21 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200); self._cors(); self.end_headers()
 
     def do_GET(self):
+        parsed = urlparse(self.path)
+        path = parsed.path
+
+        # Public endpoints (no auth needed for keep-alive pings)
+        if path in ("/", "/health", "/ping"):
+            return self._json({
+                "status": "online",
+                "service": "deep-router",
+                "uptime": "active"
+            })
+
         if not self._ok():
             return self._err("Bad token", "authentication_error", "invalid_api_key", 401)
-        parsed = urlparse(self.path)
-        qs, path = parse_qs(parsed.query), parsed.path
+
+        qs = parse_qs(parsed.query)
 
         if path in ("/v1/models", "/models"):
             self._json({"object": "list", "data": MODELS})
@@ -247,6 +258,7 @@ class Handler(BaseHTTPRequestHandler):
             model == "deepseek-reasoner"
         )
         search = body.get("search", False)
+        session_id = body.get("session_id")
 
         # prompt = content of last message
         raw = messages[-1].get("content", "") if messages else ""
@@ -260,33 +272,52 @@ class Handler(BaseHTTPRequestHandler):
         except RuntimeError as e:
             return self._err(str(e), "authentication_error", "missing_token", 401)
 
-        # session
-        if _use_history:
+        # session logic
+        if session_id:
+            # Multi-user Persistent Session
+            sess = _sm.get_session(session_id)
+            if sess:
+                chat_id, par_id = sess["ds_id"], sess["par_id"]
+                print(f"\033[94m[DB-STAY] Found session for {session_id}. ChatID: {chat_id}, ParentID: {par_id}\033[0m")
+            else:
+                print(f"\033[93m[DB-NEW] No session found for {session_id}. Creating new...\033[0m")
+                try:
+                    chat_id = api.create_chat_session()
+                    par_id = None
+                    _sm.save_session(session_id, chat_id, par_id)
+                    print(f"\033[94m[DB-NEW] Created new session for {session_id}: {chat_id}\033[0m")
+                except Exception as e:
+                    return self._err(str(e), "upstream_error", None, 502)
+        elif _use_history:
+            # Global History (Legacy)
             chat_id, par_id = _get_hist()
             if not chat_id:
                 try:   chat_id = _new_hist(); par_id = None
                 except Exception as e:
                     return self._err(str(e), "upstream_error", None, 502)
         else:
-            # stateless: fresh session every request
+            # Stateless
             try:
                 chat_id = api.create_chat_session()
                 par_id  = None
-                log.info("Stateless session: %s", chat_id)
+                print(f"\n\033[93m[SESSION] Created Stateless Session: {chat_id}\033[0m")
             except Exception as e:
                 return self._err(str(e), "upstream_error", None, 502)
 
-        log.info("→ model=%-20s think=%-5s search=%-5s history=%s",
-                 model, thinking, search, _use_history)
+        print(f"\033[92m[FLOW] Sending request to Session: {chat_id}\033[0m")
+        if par_id:
+            print(f"\033[92m[FLOW] Threading with Parent ID: {par_id}\033[0m")
+        else:
+            print(f"\033[92m[FLOW] Starting fresh thread (no parent)\033[0m")
 
         if stream:
-            self._stream(api, chat_id, par_id, prompt, model, thinking, search)
+            self._stream(api, chat_id, par_id, prompt, model, thinking, search, session_id)
         else:
-            self._block(api, chat_id, par_id, prompt, model, thinking, search)
+            self._block(api, chat_id, par_id, prompt, model, thinking, search, session_id)
 
     # ── streaming (FIXED: removed close_connection and wfile.close) ──────────
 
-    def _stream(self, api, chat_id, par_id, prompt, model, thinking, search):
+    def _stream(self, api, chat_id, par_id, prompt, model, thinking, search, session_id=None):
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
         self.send_header("Cache-Control", "no-cache")
@@ -323,10 +354,14 @@ class Handler(BaseHTTPRequestHandler):
                 ctype = chunk.get("type", "")
 
                 # ── capture response_message_id for history threading ─────────
-                if ctype == "ready" and _use_history:
+                if ctype == "ready":
                     mid = chunk.get("response_message_id")
                     if mid:
-                        _set_hist_par(mid)
+                        print(f"\033[96m[RESPONSE] Received Message ID: {mid}\033[0m")
+                        if session_id:
+                            _sm.save_session(session_id, chat_id, mid)
+                        if _use_history:
+                            _set_hist_par(mid)
 
                 # ── only 'content' chunks carry text to forward ───────────────
                 if ctype != "content":
@@ -374,7 +409,7 @@ class Handler(BaseHTTPRequestHandler):
 
     # ── non-streaming ─────────────────────────────────────────────────────────
 
-    def _block(self, api, chat_id, par_id, prompt, model, thinking, search):
+    def _block(self, api, chat_id, par_id, prompt, model, thinking, search, session_id=None):
         parts = []
 
         params = {
@@ -390,9 +425,11 @@ class Handler(BaseHTTPRequestHandler):
             for chunk in api.chat_completion(**params):
                 ctype = chunk.get("type", "")
 
-                if ctype == "ready" and _use_history:
+                if ctype == "ready":
                     mid = chunk.get("response_message_id")
-                    if mid: _set_hist_par(mid)
+                    if mid: 
+                        if session_id: _sm.save_session(session_id, chat_id, mid)
+                        if _use_history: _set_hist_par(mid)
 
                 if ctype == "content":
                     text = chunk.get("content", "")
