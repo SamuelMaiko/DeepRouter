@@ -164,5 +164,50 @@ class TestDashboardMetrics:
         key.refresh_from_db()
         assert key.name == 'New Super Name'
 
+    def test_dashboard_view_filters_by_api_key_id(self, client):
+        """Test that passing api_key_id in GET request filters request logs and stats."""
+        client.login(email='dev_metrics@example.com', password='password123')
+        
+        # 1. Create a second key
+        other_key = APIKey.objects.create(
+            user=self.user,
+            name='Other Key',
+            key_prefix='ds-live-5678',
+            key_hash='dummy-hash-567',
+            last_four='efgh',
+            is_active=True
+        )
+
+        # 2. Setup logs for both keys
+        APIRequestLog.objects.create(
+            user=self.user,
+            api_key=self.api_key,
+            endpoint='/v1/chat/completions',
+            status_code=200,
+            latency=100,
+            model='deepseek-chat'
+        )
+        APIRequestLog.objects.create(
+            user=self.user,
+            api_key=other_key,
+            endpoint='/v1/chat/completions',
+            status_code=200,
+            latency=300,
+            model='deepseek-chat'
+        )
+
+        # 3. GET request without filter -> returns all
+        response = client.get(reverse('dashboard_usage'))
+        assert response.status_code == 200
+        assert response.context['stats']['total_requests'] == 2
+        assert response.context['stats']['average_latency'] == '200ms'
+
+        # 4. GET request with api_key_id filter for other_key
+        response = client.get(reverse('dashboard_usage') + f'?api_key_id={other_key.id}')
+        assert response.status_code == 200
+        assert response.context['stats']['total_requests'] == 1
+        assert response.context['stats']['average_latency'] == '300ms'
+        assert response.context['selected_key_id'] == other_key.id
+
 
 

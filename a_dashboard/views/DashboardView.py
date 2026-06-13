@@ -26,6 +26,16 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             context['new_key_id'] = self.request.session.pop('new_key_id', None)
         
         logs = APIRequestLog.objects.filter(user=self.request.user)
+        
+        # Filter by API key if provided
+        selected_key_id = self.request.GET.get('api_key_id')
+        if selected_key_id:
+            try:
+                selected_key_id = int(selected_key_id)
+                logs = logs.filter(api_key_id=selected_key_id)
+                context['selected_key_id'] = selected_key_id
+            except (ValueError, TypeError):
+                pass
         total_requests = logs.count()
         
         if total_requests > 0:

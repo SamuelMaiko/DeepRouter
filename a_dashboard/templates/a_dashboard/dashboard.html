@@ -957,6 +957,15 @@
         <section id="panel-usage" class="dashboard-tab-panel {% if active_tab == 'usage' %}active{% endif %}">
             <div class="header-panel">
                 <h1>Usage logs & Latency</h1>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <label for="api-key-filter" style="font-size: 0.85rem; color: var(--text-muted);">Filter by Key:</label>
+                    <select id="api-key-filter" onchange="filterUsageByKey(this.value)" style="background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 8px; color: #fff; padding: 8px 12px; font-size: 0.9rem; outline: none; cursor: pointer;">
+                        <option value="">All Keys</option>
+                        {% for key in api_keys %}
+                            <option value="{{ key.id }}" {% if selected_key_id == key.id %}selected{% endif %}>{{ key.name }} (...{{ key.last_four }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
             </div>
 
             <div class="chart-grid" style="display: grid; grid-template-columns: 1fr; gap: 20px;">
@@ -1409,6 +1418,16 @@ for chunk in response:
             openDetailsModal(null, '{{ new_key_id }}', '{{ new_key_name }}', '{{ new_raw_key }}');
             {% endif %}
         });
+
+        function filterUsageByKey(keyId) {
+            const url = new URL(window.location.href);
+            if (keyId) {
+                url.searchParams.set('api_key_id', keyId);
+            } else {
+                url.searchParams.delete('api_key_id');
+            }
+            window.location.href = url.toString();
+        }
     </script>
 
     <!-- Hidden Action Forms -->
