@@ -22,8 +22,9 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'corsheaders',
-    'a_users',
+    'a_base',
     'a_proxy',
+    'a_dashboard',
 ]
 
 MIDDLEWARE = [
@@ -82,7 +83,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 CORS_ALLOW_ALL_ORIGINS = True
 
-AUTH_USER_MODEL = 'a_users.CustomUser'
+AUTH_USER_MODEL = 'a_dashboard.CustomUser'
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (

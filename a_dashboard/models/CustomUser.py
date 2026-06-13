@@ -2,6 +2,7 @@ from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.contrib.auth.base_user import BaseUserManager
 from django.db import models
 from django.utils import timezone
+from a_base.models import BaseModel
 
 
 class CustomUserManager(BaseUserManager):
@@ -39,7 +40,7 @@ class CustomUserManager(BaseUserManager):
         return self.create_user(email, password, **extra_fields)
 
 
-class CustomUser(AbstractBaseUser, PermissionsMixin):
+class CustomUser(AbstractBaseUser, PermissionsMixin, BaseModel):
     """
     Custom user model that uses email as the username field
     """
@@ -60,8 +61,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         blank=True,
         help_text='User mobile number'
     )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
 
     # Required fields from AbstractBaseUser
     is_active = models.BooleanField(
