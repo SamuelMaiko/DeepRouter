@@ -657,15 +657,101 @@
         }
 
         /* Documentation styles */
+        .docs-layout {
+            display: flex;
+            gap: 32px;
+            align-items: flex-start;
+            position: relative;
+            margin-top: 20px;
+        }
+
+        .docs-sidebar {
+            width: 240px;
+            position: sticky;
+            top: 24px;
+            flex-shrink: 0;
+            background: rgba(10, 11, 26, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            max-height: calc(100vh - 48px);
+            overflow-y: auto;
+        }
+
+        .docs-sidebar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .docs-sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 2px;
+        }
+
+        .docs-sidebar-title {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            padding-left: 8px;
+        }
+
+        .docs-sidebar-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .docs-sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .docs-sidebar-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .docs-sidebar-link.active {
+            color: var(--primary);
+            background: rgba(0, 242, 254, 0.08);
+            font-weight: 600;
+        }
+
+        .docs-content {
+            flex-grow: 1;
+            min-width: 0;
+        }
+
         .doc-section {
-            margin-bottom: 40px;
+            margin-bottom: 48px;
+            padding-bottom: 32px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .doc-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
         }
 
         .doc-section h3 {
-            font-size: 1.25rem;
+            font-size: 1.35rem;
+            color: #fff;
+            margin-top: 0;
             margin-bottom: 12px;
-            border-left: 3px solid var(--primary);
-            padding-left: 12px;
+            scroll-margin-top: 24px;
+            font-weight: 600;
         }
 
         .doc-section p {
@@ -675,33 +761,226 @@
             margin-bottom: 20px;
         }
 
-        .code-block {
-            background: rgba(10, 11, 26, 0.85);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 20px;
-            position: relative;
-            font-family: monospace;
-            font-size: 0.9rem;
-            line-height: 1.5;
-            color: #d1d5db;
-            overflow-x: auto;
-            margin-bottom: 24px;
+        /* Language tabs styling */
+        .lang-tabs-container {
+            margin-bottom: 12px;
         }
 
-        .code-block-header {
+        .lang-tabs {
+            display: flex;
+            background: rgba(10, 11, 26, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 4px;
+            gap: 4px;
+            width: fit-content;
+        }
+
+        .lang-tab {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 6px 14px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .lang-tab:hover {
+            color: #fff;
+        }
+
+        .lang-tab.active {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        /* Code Blocks styling */
+        .code-container {
+            margin-bottom: 20px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            background: #0b0c1b;
+            overflow: hidden;
+        }
+
+        .code-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            padding-bottom: 8px;
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border);
             font-size: 0.8rem;
             color: var(--text-muted);
         }
 
-        .code-block-header span {
+        .code-content-wrapper {
+            position: relative;
+        }
+
+        /* Prism overrides */
+        pre[class*="language-"] {
+            margin: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            padding: 16px !important;
+            font-size: 0.85rem !important;
+        }
+
+        /* Endpoint bar */
+        .endpoint-bar {
+            display: flex;
+            align-items: center;
+            background: rgba(10, 11, 26, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .endpoint-method {
+            background: var(--primary);
+            color: #000;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .endpoint-url {
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #fff;
+            flex-grow: 1;
+            word-break: break-all;
+        }
+
+        /* Custom parameter layout */
+        .params-list {
+            display: flex;
+            flex-direction: column;
+            margin-top: 16px;
+        }
+
+        .param-row {
+            border-bottom: 1px solid var(--border);
+            padding: 14px 0;
+        }
+
+        .param-row:last-child {
+            border-bottom: none;
+        }
+
+        .param-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .param-name {
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--primary);
             font-weight: 600;
+        }
+
+        .param-type {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.04);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .param-req {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--accent-error);
+        }
+
+        .param-opt {
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .param-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Playground styles */
+        .playground-textarea {
+            width: 100%;
+            height: 180px;
+            background: #0b0c1b;
+            color: #d1d5db;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.2s ease;
+            margin-bottom: 12px;
+        }
+
+        .playground-textarea:focus {
+            border-color: var(--primary);
+        }
+
+        /* Model Cards */
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .model-card {
+            background: rgba(10, 11, 26, 0.4);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .model-card h4 {
+            font-size: 0.95rem;
+            margin: 0;
+            color: #fff;
+            font-family: monospace;
+        }
+
+        .model-card p {
+            font-size: 0.8rem;
+            margin: 0;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        @media (max-width: 992px) {
+            .docs-layout {
+                flex-direction: column;
+            }
+
+            .docs-sidebar {
+                width: 100%;
+                position: relative;
+                top: 0;
+                max-height: none;
+            }
         }
 
         /* Usage Panel Charts Mockup */
@@ -752,6 +1031,10 @@
     </style>
     <!-- ApexCharts -->
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <!-- Prism.js CSS and Script -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
 </head>
 
 <body>
@@ -1005,252 +1288,558 @@
                 <h1>Developer Integration</h1>
             </div>
 
-            <!-- Dynamic Base URL Banner -->
-            <div class="card-container"
-                style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); backdrop-filter: blur(10px);">
-                <div style="display: flex; flex-direction: column; gap: 4px;">
-                    <span
-                        style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">API
-                        BASE URL</span>
-                    <code id="api-base-url-text"
-                        style="font-size: 1.15rem; color: var(--primary); font-family: monospace; font-weight: 600;">{{ api_base_url }}</code>
-                </div>
-                <button class="btn-action" style="padding: 10px 18px; font-size: 0.9rem; border-radius: 8px;"
-                    onclick="copyTextToClipboard(document.getElementById('api-base-url-text').innerText)">
-                    <i class="fa-regular fa-copy"></i>
-                    <span>Copy Base URL</span>
-                </button>
-            </div>
-
-            <div class="card-container">
-                <div class="doc-section">
-                    <h3>OpenAI-Compatible Endpoint Reference</h3>
-                    <p>DeepRouter exposes a fully OpenAI-compatible chat completions interface. You can replace the
-                        standard OpenAI base URL and inject your generated DeepRouter live API key to authenticate.</p>
-
-                    <div style="margin-top: 20px; overflow-x: auto;">
-                        <table class="keys-table" style="background: transparent;">
-                            <thead>
-                                <tr>
-                                    <th style="width: 120px;">METHOD</th>
-                                    <th>PATH</th>
-                                    <th>HEADERS</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><span
-                                            style="background: var(--primary); color: #000; font-weight: bold; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">POST</span>
-                                    </td>
-                                    <td><code>/chat/completions</code></td>
-                                    <td style="font-size: 0.85rem; color: var(--text-muted);">
-                                        <code>Content-Type: application/json</code><br>
-                                        <code>Authorization: Bearer ds-live-YOUR_API_KEY</code>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="doc-section"
-                    style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
-                    <h3>Request Body Schema</h3>
-                    <div style="margin-top: 15px; overflow-x: auto;">
-                        <table class="keys-table" style="background: transparent;">
-                            <thead>
-                                <tr>
-                                    <th>PARAMETER</th>
-                                    <th>TYPE</th>
-                                    <th>REQUIRED</th>
-                                    <th>DESCRIPTION</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><code>model</code></td>
-                                    <td style="color: var(--text-muted);">string</td>
-                                    <td><span style="color: var(--accent-error);">Yes</span></td>
-                                    <td>Specify <code>deepseek-chat</code> or <code>deepseek-reasoner</code>.</td>
-                                </tr>
-                                <tr>
-                                    <td><code>messages</code></td>
-                                    <td style="color: var(--text-muted);">array</td>
-                                    <td><span style="color: var(--accent-error);">Yes</span></td>
-                                    <td>The standard OpenAI message list representing conversation history.</td>
-                                </tr>
-                                <tr>
-                                    <td><code>stream</code></td>
-                                    <td style="color: var(--text-muted);">boolean</td>
-                                    <td>No</td>
-                                    <td>Set to <code>true</code> to enable Server-Sent Events (SSE) token streaming.
-                                        Defaults to <code>false</code>.</td>
-                                </tr>
-                                <tr>
-                                    <td><code>session_id</code></td>
-                                    <td style="color: var(--text-muted);">string</td>
-                                    <td>No</td>
-                                    <td>Provide a unique identifier (e.g. uuid) to trigger thread history context.
-                                        Continuing with the same <code>session_id</code> maintains conversation history
-                                        automatically.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Scenario 1 -->
-                <div class="doc-section"
-                    style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 30px;">
-                    <h3>1. Non-Contextual (Unpersisted) Requests</h3>
-                    <p>Ideal for one-off completions or simple tasks where you manage the conversation context manually.
-                    </p>
-
-                    <div class="code-block" style="margin-top: 15px;">
-                        <div class="code-block-header">
-                            <span>BASH / CURL</span>
-                            <button
-                                onclick="copyTextToClipboard(document.getElementById('code-curl-non-context').innerText)"
-                                style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i
-                                    class="fa-regular fa-copy"></i> Copy</button>
+            {% with default_key=api_keys.0.decrypted_key|default:"YOUR_API_KEY" %}
+            <div class="docs-layout">
+                <!-- Sidebar Nav -->
+                <aside class="docs-sidebar">
+                    <div class="docs-sidebar-title">API Reference</div>
+                    <ul class="docs-sidebar-list">
+                        <li><a href="#auth" class="docs-sidebar-link active"><i class="fa-solid fa-lock" style="width: 16px;"></i> Authentication</a></li>
+                        <li><a href="#endpoint" class="docs-sidebar-link"><i class="fa-solid fa-cloud" style="width: 16px;"></i> Endpoint</a></li>
+                        <li><a href="#playground" class="docs-sidebar-link"><i class="fa-solid fa-terminal" style="width: 16px;"></i> Request Body</a></li>
+                        <li><a href="#examples" class="docs-sidebar-link"><i class="fa-solid fa-code" style="width: 16px;"></i> Scenarios</a></li>
+                        <li><a href="#response" class="docs-sidebar-link"><i class="fa-solid fa-reply" style="width: 16px;"></i> Response Formats</a></li>
+                        <li><a href="#errors" class="docs-sidebar-link"><i class="fa-solid fa-triangle-exclamation" style="width: 16px;"></i> Error Codes</a></li>
+                        <li><a href="#models" class="docs-sidebar-link"><i class="fa-solid fa-microchip" style="width: 16px;"></i> Models Reference</a></li>
+                    </ul>
+                    <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border);">
+                        <span style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Base URL</span>
+                        <div style="display: flex; gap: 4px; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px;">
+                            <code style="font-size: 0.75rem; color: var(--primary); font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-grow: 1;">{{ api_base_url }}</code>
+                            <button onclick="copyTextToClipboard('{{ api_base_url }}')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 2px;" title="Copy Base URL">
+                                <i class="fa-regular fa-copy" style="font-size: 0.8rem;"></i>
+                            </button>
                         </div>
-                        <pre id="code-curl-non-context">curl {{ api_base_url }}/chat/completions \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer ds-live-YOUR_API_KEY" \
-  -d '{
-    "model": "deepseek-chat",
-    "messages": [{"role": "user", "content": "Explain quantum physics in one sentence."}],
-    "stream": false
-  }'</pre>
+                    </div>
+                </aside>
+
+                <!-- Main Content -->
+                <div class="docs-content">
+                    
+                    <!-- Section: Authentication -->
+                    <div id="auth" class="doc-section">
+                        <h3>Authentication</h3>
+                        <p>Authenticate your requests by passing your live API key in the <code>Authorization</code> header as a Bearer token. All API requests must be made over HTTPS.</p>
+                        
+                        <div class="code-container">
+                            <div class="code-header">
+                                <span>HEADER FORMAT</span>
+                                <button onclick="copyTextToClipboard('Authorization: Bearer {{ default_key }}')" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+                            <div class="code-content-wrapper">
+                                <pre class="language-http"><code>Authorization: Bearer {{ default_key }}</code></pre>
+                            </div>
+                        </div>
+                        
+                        <div style="background: rgba(0, 242, 254, 0.04); border: 1px solid rgba(0, 242, 254, 0.15); border-radius: 12px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; margin-top: 16px;">
+                            <i class="fa-solid fa-circle-info" style="color: var(--primary); margin-top: 3px;"></i>
+                            <div style="font-size: 0.85rem; line-height: 1.5; color: #d1d5db;">
+                                <strong style="color: #fff; display: block; margin-bottom: 2px;">Keep your keys secure</strong>
+                                Live keys start with the prefix <code>ds-live-</code>. Never expose your keys in client-side code, public repositories, or standard web browser environments.
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="code-block" style="margin-top: 20px;">
-                        <div class="code-block-header">
-                            <span>PYTHON (OpenAI SDK)</span>
-                            <button
-                                onclick="copyTextToClipboard(document.getElementById('code-py-non-context').innerText)"
-                                style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i
-                                    class="fa-regular fa-copy"></i> Copy</button>
+                    <!-- Section: Endpoint -->
+                    <div id="endpoint" class="doc-section">
+                        <h3>Endpoint Reference</h3>
+                        <p>DeepRouter provides a single unified entry point that is drop-in compatible with standard OpenAI SDKs and clients.</p>
+                        
+                        <div class="endpoint-bar">
+                            <span class="endpoint-method">POST</span>
+                            <span class="endpoint-url" id="full-endpoint-url">{{ api_base_url }}/chat/completions</span>
+                            <button onclick="copyTextToClipboard(document.getElementById('full-endpoint-url').innerText)" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 4px;" title="Copy Endpoint URL">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
                         </div>
-                        <pre id="code-py-non-context">from openai import OpenAI
+
+                        <div style="overflow-x: auto; margin-top: 16px;">
+                            <table class="keys-table" style="background: transparent; width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>HEADER</th>
+                                        <th>VALUE</th>
+                                        <th>DESCRIPTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code>Content-Type</code></td>
+                                        <td style="font-family: monospace; font-size: 0.85rem; color: #fff;">application/json</td>
+                                        <td>Required header format for server parsing.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code>Authorization</code></td>
+                                        <td style="font-family: monospace; font-size: 0.85rem; color: #fff;">Bearer ds-live-***</td>
+                                        <td>Your secret live API key (e.g. <code>{{ default_key }}</code>).</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Section: Request Body & Playground -->
+                    <div id="playground" class="doc-section">
+                        <h3>Request Body & Interactive Playground</h3>
+                        <p>Customize the JSON request payload in the editor below to instantly generate code snippets for your preferred language client.</p>
+                        
+                        <!-- Language Switcher Tabs -->
+                        <div class="lang-tabs-container">
+                            <div class="lang-tabs">
+                                <button class="lang-tab active" id="btn-play-json" onclick="switchPlaygroundTab('json')">JSON Body</button>
+                                <button class="lang-tab" id="btn-play-python" onclick="switchPlaygroundTab('python')">Python</button>
+                                <button class="lang-tab" id="btn-play-node" onclick="switchPlaygroundTab('node')">Node.js</button>
+                                <button class="lang-tab" id="btn-play-curl" onclick="switchPlaygroundTab('curl')">cURL</button>
+                            </div>
+                        </div>
+
+                        <!-- Playground Content Cards -->
+                        <div class="code-container" style="margin-bottom: 24px;">
+                            <div class="code-header">
+                                <span id="playground-header-title">JSON Payload (Editable)</span>
+                                <button id="playground-copy-btn" onclick="copyPlaygroundCode()" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+                            
+                            <!-- Tab: JSON (Editable Textarea) -->
+                            <div id="tab-content-json" class="playground-tab-content">
+                                <textarea id="playground-json-editor" class="playground-textarea" spellcheck="false">{
+  "model": "deepseek-chat",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explain quantum computing in one sentence."
+    }
+  ],
+  "stream": false,
+  "session_id": "session-abc-123",
+  "thinking": false,
+  "search": false
+}</textarea>
+                            </div>
+                            
+                            <!-- Tab: Python -->
+                            <div id="tab-content-python" class="playground-tab-content" style="display: none;">
+                                <div class="code-content-wrapper">
+                                    <pre class="language-python"><code id="code-playground-python">from openai import OpenAI
 
 client = OpenAI(
-    api_key="ds-live-YOUR_API_KEY",
+    api_key="{{ default_key }}",
     base_url="{{ api_base_url }}"
 )
 
 response = client.chat.completions.create(
     model="deepseek-chat",
-    messages=[{"role": "user", "content": "Explain quantum physics in one sentence."}],
-    stream=False
+    messages=[{"role": "user", "content": "Explain quantum computing in one sentence."}],
+    stream=False,
+    extra_body={
+        "session_id": "session-abc-123",
+        "thinking": False,
+        "search": False
+    }
 )
-print(response.choices[0].message.content)</pre>
-                    </div>
-                </div>
+print(response.choices[0].message.content)</code></pre>
+                                </div>
+                            </div>
+                            
+                            <!-- Tab: Node.js -->
+                            <div id="tab-content-node" class="playground-tab-content" style="display: none;">
+                                <div class="code-content-wrapper">
+                                    <pre class="language-javascript"><code id="code-playground-node">import OpenAI from "openai";
 
-                <!-- Scenario 2 -->
-                <div class="doc-section"
-                    style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 30px;">
-                    <h3>2. Threaded (Stateful) Conversations</h3>
-                    <p>By providing a custom <code>session_id</code>, DeepRouter handles chat history internally.
-                        Subsequent requests using the same <code>session_id</code> will continue the conversation
-                        seamlessly.</p>
+const openai = new OpenAI({
+  apiKey: "{{ default_key }}",
+  baseURL: "{{ api_base_url }}"
+});
 
-                    <div class="code-block" style="margin-top: 15px;">
-                        <div class="code-block-header">
-                            <span>BASH / CURL</span>
-                            <button
-                                onclick="copyTextToClipboard(document.getElementById('code-curl-session').innerText)"
-                                style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i
-                                    class="fa-regular fa-copy"></i> Copy</button>
-                        </div>
-                        <pre id="code-curl-session">curl {{ api_base_url }}/chat/completions \
+const response = await openai.chat.completions.create({
+  model: "deepseek-chat",
+  messages: [{ role: "user", content: "Explain quantum computing in one sentence." }],
+  stream: false,
+  session_id: "session-abc-123",
+  thinking: false,
+  search: false
+});
+
+console.log(response.choices[0].message.content);</code></pre>
+                                </div>
+                            </div>
+                            
+                            <!-- Tab: cURL -->
+                            <div id="tab-content-curl" class="playground-tab-content" style="display: none;">
+                                <div class="code-content-wrapper">
+                                    <pre class="language-bash"><code id="code-playground-curl">curl {{ api_base_url }}/chat/completions \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer ds-live-YOUR_API_KEY" \
+  -H "Authorization: Bearer {{ default_key }}" \
   -d '{
-    "model": "deepseek-chat",
-    "session_id": "user-session-123456",
-    "messages": [{"role": "user", "content": "My favorite color is Blue."}],
-    "stream": false
-  }'</pre>
+  "model": "deepseek-chat",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Explain quantum computing in one sentence."
+    }
+  ],
+  "stream": false,
+  "session_id": "session-abc-123",
+  "thinking": false,
+  "search": false
+}'</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Parameter Reference List -->
+                        <h4>Parameter Details</h4>
+                        <div class="params-list">
+                            <div class="param-row">
+                                <div class="param-meta">
+                                    <span class="param-name">model</span>
+                                    <span class="param-type">string</span>
+                                    <span class="param-req">required</span>
+                                </div>
+                                <div class="param-desc">The target model ID. Supported values: <code>deepseek-chat</code>, <code>deepseek-reasoner</code>.</div>
+                            </div>
+                            <div class="param-row">
+                                <div class="param-meta">
+                                    <span class="param-name">messages</span>
+                                    <span class="param-type">array</span>
+                                    <span class="param-req">required</span>
+                                </div>
+                                <div class="param-desc">An array of message objects representing conversation history. Each object requires <code>role</code> ("system", "user", or "assistant") and <code>content</code> (string).</div>
+                            </div>
+                            <div class="param-row">
+                                <div class="param-meta">
+                                    <span class="param-name">stream</span>
+                                    <span class="param-type">boolean</span>
+                                    <span class="param-opt">optional</span>
+                                </div>
+                                <div class="param-desc">If set to <code>true</code>, tokens are streamed live using Server-Sent Events (SSE). Defaults to <code>false</code>.</div>
+                            </div>
+                            <div class="param-row">
+                                <div class="param-meta">
+                                    <span class="param-name">session_id</span>
+                                    <span class="param-type">string</span>
+                                    <span class="param-opt">optional</span>
+                                </div>
+                                <div class="param-desc">A unique session identifier. When provided, DeepRouter maintains and appends conversation context automatically across multiple calls.</div>
+                            </div>
+                            <div class="param-row">
+                                <div class="param-meta">
+                                    <span class="param-name">thinking</span>
+                                    <span class="param-type">boolean</span>
+                                    <span class="param-opt">optional</span>
+                                </div>
+                                <div class="param-desc">Enable thinking/reasoning process (when using compatible model variations). Defaults to <code>false</code>.</div>
+                            </div>
+                            <div class="param-row">
+                                <div class="param-meta">
+                                    <span class="param-name">search</span>
+                                    <span class="param-type">boolean</span>
+                                    <span class="param-opt">optional</span>
+                                </div>
+                                <div class="param-desc">Enable integrated web search before answering. Defaults to <code>false</code>.</div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="code-block" style="margin-top: 20px;">
-                        <div class="code-block-header">
-                            <span>PYTHON (OpenAI SDK)</span>
-                            <button onclick="copyTextToClipboard(document.getElementById('code-py-session').innerText)"
-                                style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i
-                                    class="fa-regular fa-copy"></i> Copy</button>
-                        </div>
-                        <pre id="code-py-session">from openai import OpenAI
+                    <!-- Section: Examples -->
+                    <div id="examples" class="doc-section">
+                        <h3>Example Integration Scenarios</h3>
+                        <p>Common patterns of routing, streaming, and maintaining chat session states using standard client integrations.</p>
+                        
+                        <!-- Scenario 1 Card -->
+                        <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.03);">
+                            <h4 style="margin-top:0; color:#fff; font-size:1.05rem;">1. Stateless Generation</h4>
+                            <p style="font-size:0.85rem;">For standard, one-off model calls where context handling is performed manually.</p>
+                            
+                            <div class="lang-tabs-container">
+                                <div class="lang-tabs" id="tabs-sc1">
+                                    <button class="lang-tab active" onclick="switchScenarioTab('sc1', 'python')">Python</button>
+                                    <button class="lang-tab" onclick="switchScenarioTab('sc1', 'node')">Node.js</button>
+                                    <button class="lang-tab" onclick="switchScenarioTab('sc1', 'curl')">cURL</button>
+                                </div>
+                            </div>
+
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span>STATELESS REQUEST</span>
+                                    <button onclick="copyScenarioCode('sc1')" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                                </div>
+                                <div class="code-content-wrapper">
+                                    <pre class="language-python" id="sc1-python"><code class="language-python">from openai import OpenAI
 
 client = OpenAI(
-    api_key="ds-live-YOUR_API_KEY",
+    api_key="{{ default_key }}",
     base_url="{{ api_base_url }}"
 )
 
-# DeepRouter captures the session_id to maintain history
 response = client.chat.completions.create(
     model="deepseek-chat",
-    messages=[{"role": "user", "content": "What is my favorite color?"}],
-    extra_body={"session_id": "user-session-123456"},
-    stream=False
+    messages=[{"role": "user", "content": "Tell me a short joke."}]
 )
-print(response.choices[0].message.content)</pre>
-                    </div>
-                </div>
+print(response.choices[0].message.content)</code></pre>
+                                    <pre class="language-javascript" id="sc1-node" style="display:none;"><code class="language-javascript">import OpenAI from "openai";
 
-                <!-- Scenario 3 -->
-                <div class="doc-section"
-                    style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 30px;">
-                    <h3>3. Live Streaming Responses</h3>
-                    <p>Specify <code>stream: true</code> to yield completions token-by-token. This delivers responses in
-                        Server-Sent Events (SSE) format for immediate UI display.</p>
+const openai = new OpenAI({
+  apiKey: "{{ default_key }}",
+  baseURL: "{{ api_base_url }}"
+});
 
-                    <div class="code-block" style="margin-top: 15px;">
-                        <div class="code-block-header">
-                            <span>BASH / CURL</span>
-                            <button onclick="copyTextToClipboard(document.getElementById('code-curl-stream').innerText)"
-                                style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i
-                                    class="fa-regular fa-copy"></i> Copy</button>
-                        </div>
-                        <pre id="code-curl-stream">curl {{ api_base_url }}/chat/completions \
+const response = await openai.chat.completions.create({
+  model: "deepseek-chat",
+  messages: [{ role: "user", content: "Tell me a short joke." }]
+});
+console.log(response.choices[0].message.content);</code></pre>
+                                    <pre class="language-bash" id="sc1-curl" style="display:none;"><code class="language-bash">curl {{ api_base_url }}/chat/completions \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer ds-live-YOUR_API_KEY" \
+  -H "Authorization: Bearer {{ default_key }}" \
   -d '{
     "model": "deepseek-chat",
-    "messages": [{"role": "user", "content": "Write a short poem about coding."}],
-    "stream": true
-  }'</pre>
-                    </div>
-
-                    <div class="code-block" style="margin-top: 20px;">
-                        <div class="code-block-header">
-                            <span>PYTHON (OpenAI SDK)</span>
-                            <button onclick="copyTextToClipboard(document.getElementById('code-py-stream').innerText)"
-                                style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i
-                                    class="fa-regular fa-copy"></i> Copy</button>
+    "messages": [{"role": "user", "content": "Tell me a short joke."}]
+  }'</code></pre>
+                                </div>
+                            </div>
                         </div>
-                        <pre id="code-py-stream">from openai import OpenAI
+
+                        <!-- Scenario 2 Card -->
+                        <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.05);">
+                            <h4 style="color:#fff; font-size:1.05rem; margin-top:0;">2. Threaded Context Support</h4>
+                            <p style="font-size:0.85rem;">Providing a <code>session_id</code> prompts DeepRouter to automatically manage conversation history.</p>
+                            
+                            <div class="lang-tabs-container">
+                                <div class="lang-tabs" id="tabs-sc2">
+                                    <button class="lang-tab active" onclick="switchScenarioTab('sc2', 'python')">Python</button>
+                                    <button class="lang-tab" onclick="switchScenarioTab('sc2', 'node')">Node.js</button>
+                                    <button class="lang-tab" onclick="switchScenarioTab('sc2', 'curl')">cURL</button>
+                                </div>
+                            </div>
+
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span>STATEFUL CONTEXT</span>
+                                    <button onclick="copyScenarioCode('sc2')" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                                </div>
+                                <div class="code-content-wrapper">
+                                    <pre class="language-python" id="sc2-python"><code class="language-python">from openai import OpenAI
 
 client = OpenAI(
-    api_key="ds-live-YOUR_API_KEY",
+    api_key="{{ default_key }}",
+    base_url="{{ api_base_url }}"
+)
+
+# DeepRouter persists history internally when session_id matches
+response = client.chat.completions.create(
+    model="deepseek-chat",
+    messages=[{"role": "user", "content": "What was the joke I just asked you?"}],
+    extra_body={"session_id": "session-abc-123"}
+)
+print(response.choices[0].message.content)</code></pre>
+                                    <pre class="language-javascript" id="sc2-node" style="display:none;"><code class="language-javascript">import OpenAI from "openai";
+
+const openai = new OpenAI({
+  apiKey: "{{ default_key }}",
+  baseURL: "{{ api_base_url }}"
+});
+
+const response = await openai.chat.completions.create({
+  model: "deepseek-chat",
+  messages: [{ role: "user", content: "What was the joke I just asked you?" }],
+  session_id: "session-abc-123"
+});
+console.log(response.choices[0].message.content);</code></pre>
+                                    <pre class="language-bash" id="sc2-curl" style="display:none;"><code class="language-bash">curl {{ api_base_url }}/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {{ default_key }}" \
+  -d '{
+    "model": "deepseek-chat",
+    "messages": [{"role": "user", "content": "What was the joke I just asked you?"}],
+    "session_id": "session-abc-123"
+  }'</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scenario 3 Card -->
+                        <div style="margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.05);">
+                            <h4 style="color:#fff; font-size:1.05rem; margin-top:0;">3. Live Stream Completion</h4>
+                            <p style="font-size:0.85rem;">Enabling token-by-token client streaming using Server-Sent Events (SSE).</p>
+                            
+                            <div class="lang-tabs-container">
+                                <div class="lang-tabs" id="tabs-sc3">
+                                    <button class="lang-tab active" onclick="switchScenarioTab('sc3', 'python')">Python</button>
+                                    <button class="lang-tab" onclick="switchScenarioTab('sc3', 'node')">Node.js</button>
+                                    <button class="lang-tab" onclick="switchScenarioTab('sc3', 'curl')">cURL</button>
+                                </div>
+                            </div>
+
+                            <div class="code-container">
+                                <div class="code-header">
+                                    <span>STREAMING CHUNKS</span>
+                                    <button onclick="copyScenarioCode('sc3')" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                                </div>
+                                <div class="code-content-wrapper">
+                                    <pre class="language-python" id="sc3-python"><code class="language-python">from openai import OpenAI
+
+client = OpenAI(
+    api_key="{{ default_key }}",
     base_url="{{ api_base_url }}"
 )
 
 response = client.chat.completions.create(
     model="deepseek-chat",
-    messages=[{"role": "user", "content": "Write a short poem about coding."}],
+    messages=[{"role": "user", "content": "Write a short poem about servers."}],
     stream=True
 )
 
 for chunk in response:
     content = chunk.choices[0].delta.content or ""
-    print(content, end="", flush=True)</pre>
-                    </div>
-                </div>
+    print(content, end="", flush=True)</code></pre>
+                                    <pre class="language-javascript" id="sc3-node" style="display:none;"><code class="language-javascript">import OpenAI from "openai";
 
+const openai = new OpenAI({
+  apiKey: "{{ default_key }}",
+  baseURL: "{{ api_base_url }}"
+});
+
+const response = await openai.chat.completions.create({
+  model: "deepseek-chat",
+  messages: [{ role: "user", content: "Write a short poem about servers." }],
+  stream: true
+});
+
+for await (const chunk of response) {
+  process.stdout.write(chunk.choices[0]?.delta?.content || "");
+}</code></pre>
+                                    <pre class="language-bash" id="sc3-curl" style="display:none;"><code class="language-bash">curl {{ api_base_url }}/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer {{ default_key }}" \
+  -d '{
+    "model": "deepseek-chat",
+    "messages": [{"role": "user", "content": "Write a short poem about servers."}],
+    "stream": true
+  }'</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Response Formats -->
+                    <div id="response" class="doc-section">
+                        <h3>Response Formats</h3>
+                        <p>Standard JSON payloads returned by DeepRouter endpoints.</p>
+                        
+                        <h4 style="color:#fff; font-size:0.95rem; margin-top: 16px;">Standard Response</h4>
+                        <div class="code-container">
+                            <div class="code-header">
+                                <span>200 OK - APPLICATION/JSON</span>
+                                <button onclick="copyTextToClipboard(document.getElementById('code-resp-standard').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+                            <div class="code-content-wrapper">
+                                <pre class="language-json"><code id="code-resp-standard" class="language-json">{
+  "id": "chatcmpl-123",
+  "object": "chat.completion",
+  "created": 1677652288,
+  "model": "deepseek-chat",
+  "choices": [{
+    "index": 0,
+    "message": {
+      "role": "assistant",
+      "content": "Quantum computing uses qubits instead of classical bits..."
+    },
+    "finish_reason": "stop"
+  }],
+  "usage": {
+    "prompt_tokens": 9,
+    "completion_tokens": 12,
+    "total_tokens": 21
+  }
+}</code></pre>
+                            </div>
+                        </div>
+
+                        <h4 style="color:#fff; font-size:0.95rem; margin-top: 24px;">SSE Chunk Format (stream=true)</h4>
+                        <div class="code-container">
+                            <div class="code-header">
+                                <span>TEXT/EVENT-STREAM</span>
+                                <button onclick="copyTextToClipboard(document.getElementById('code-resp-stream').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+                            <div class="code-content-wrapper">
+                                <pre class="language-json"><code id="code-resp-stream" class="language-json">data: {"id":"chatcmpl-123","object":"chat.completion.chunk","created":1677652288,"model":"deepseek-chat","choices":[{"index":0,"delta":{"content":"Quantum"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-123","object":"chat.completion.chunk","created":1677652288,"model":"deepseek-chat","choices":[{"index":0,"delta":{"content":" computing"},"finish_reason":null}]}
+
+data: [DONE]</code></pre>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Error Codes -->
+                    <div id="errors" class="doc-section">
+                        <h3>Error Handling Reference</h3>
+                        <p>Familiarize yourself with error codes returned by the router interface.</p>
+                        
+                        <div style="overflow-x: auto; margin-top: 16px;">
+                            <table class="keys-table" style="background: transparent; width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 80px;">CODE</th>
+                                        <th style="width: 140px;">STATUS</th>
+                                        <th>REASON / CAUSE</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><code style="color: var(--accent-error);">401</code></td>
+                                        <td style="font-weight: 600;">Unauthorized</td>
+                                        <td>Missing or invalid Bearer token headers. Ensure your live API key is active.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code style="color: var(--accent-error);">422</code></td>
+                                        <td style="font-weight: 600;">Unprocessable</td>
+                                        <td>JSON schema validation failed. Check payload body arguments and model IDs.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code style="color: var(--accent-error);">429</code></td>
+                                        <td style="font-weight: 600;">Rate Limit</td>
+                                        <td>Router throttling active. Implement backoffs or request limit expansions.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><code style="color: var(--accent-error);">503</code></td>
+                                        <td style="font-weight: 600;">Gateway Timeout</td>
+                                        <td>Upstream DeepSeek service did not respond. Check system outage monitors.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Section: Models Reference -->
+                    <div id="models" class="doc-section">
+                        <h3>Supported Models</h3>
+                        <p>DeepRouter targets DeepSeek inference directly, automatically adapting load balancing and stream configurations.</p>
+                        
+                        <div class="models-grid">
+                            <div class="model-card">
+                                <h4>deepseek-chat</h4>
+                                <p>Optimized for general purpose dialogue, programming, code generation, and rapid response cycles.</p>
+                                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto;">
+                                    <span style="font-size:0.65rem; background:rgba(0,242,254,0.1); color:var(--primary); padding:2px 6px; border-radius:4px;">Stream Support</span>
+                                    <span style="font-size:0.65rem; background:rgba(255,255,255,0.05); color:var(--text-muted); padding:2px 6px; border-radius:4px;">Low Latency</span>
+                                </div>
+                            </div>
+                            <div class="model-card">
+                                <h4>deepseek-reasoner</h4>
+                                <p>DeepSeek-R1 math, logic, coding, and reasoning engine yielding high-quality multi-step chain-of-thought outputs.</p>
+                                <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto;">
+                                    <span style="font-size:0.65rem; background:rgba(0,242,254,0.1); color:var(--primary); padding:2px 6px; border-radius:4px;">Stream Support</span>
+                                    <span style="font-size:0.65rem; background:rgba(127,0,255,0.15); color:#c084fc; padding:2px 6px; border-radius:4px;">Reasoning Tokens</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
             </div>
+            {% endwith %}
         </section>
 
     </main>
@@ -1394,6 +1983,204 @@ for chunk in response:
             }
             window.location.href = url.toString();
         }
+
+        // Docs tab switcher for playground
+        let activePlaygroundTab = 'json';
+        function switchPlaygroundTab(lang) {
+            activePlaygroundTab = lang;
+            
+            // Toggle active state on tabs
+            document.querySelectorAll('#playground .lang-tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            const activeBtn = document.getElementById(`btn-play-${lang}`);
+            if (activeBtn) activeBtn.classList.add('active');
+            
+            // Toggle content visibility
+            document.querySelectorAll('.playground-tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            document.getElementById(`tab-content-${lang}`).style.display = 'block';
+            
+            // Update copy button and header title
+            const headerTitle = document.getElementById('playground-header-title');
+            if (lang === 'json') {
+                headerTitle.innerText = 'JSON Payload (Editable)';
+            } else {
+                headerTitle.innerText = `${lang.toUpperCase()} Integration Code`;
+            }
+        }
+
+        // Docs copy button logic for playground
+        function copyPlaygroundCode() {
+            if (activePlaygroundTab === 'json') {
+                const editor = document.getElementById('playground-json-editor');
+                copyTextToClipboard(editor.value);
+            } else {
+                const codeEl = document.getElementById(`code-playground-${activePlaygroundTab}`);
+                copyTextToClipboard(codeEl.textContent || codeEl.innerText);
+            }
+        }
+
+        // Scenario tab switcher
+        function switchScenarioTab(groupId, lang) {
+            // Find tab buttons in the container
+            const container = document.getElementById(`tabs-${groupId}`);
+            if (container) {
+                container.querySelectorAll('.lang-tab').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.textContent.trim().toLowerCase() === lang.toLowerCase()) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+            
+            // Find all matching blocks and toggle them
+            const pythonBlock = document.getElementById(`${groupId}-python`);
+            const nodeBlock = document.getElementById(`${groupId}-node`);
+            const curlBlock = document.getElementById(`${groupId}-curl`);
+            
+            if (pythonBlock) pythonBlock.style.display = lang === 'python' ? 'block' : 'none';
+            if (nodeBlock) nodeBlock.style.display = lang === 'node' ? 'block' : 'none';
+            if (curlBlock) curlBlock.style.display = lang === 'curl' ? 'block' : 'none';
+        }
+
+        // Scenario code copier
+        function copyScenarioCode(groupId) {
+            // Find which one is currently visible
+            const pythonBlock = document.getElementById(`${groupId}-python`);
+            const nodeBlock = document.getElementById(`${groupId}-node`);
+            const curlBlock = document.getElementById(`${groupId}-curl`);
+            
+            let targetEl = null;
+            if (pythonBlock && pythonBlock.style.display !== 'none') targetEl = pythonBlock;
+            else if (nodeBlock && nodeBlock.style.display !== 'none') targetEl = nodeBlock;
+            else if (curlBlock && curlBlock.style.display !== 'none') targetEl = curlBlock;
+            
+            if (targetEl) {
+                const codeNode = targetEl.querySelector('code');
+                copyTextToClipboard(codeNode ? codeNode.textContent : targetEl.innerText);
+            }
+        }
+
+        // Dynamic update of snippets on playground JSON changes
+        function updatePlaygroundSnippets() {
+            const editor = document.getElementById('playground-json-editor');
+            const pythonCode = document.getElementById('code-playground-python');
+            const nodeCode = document.getElementById('code-playground-node');
+            const curlCode = document.getElementById('code-playground-curl');
+            
+            if (!editor || !pythonCode || !nodeCode || !curlCode) return;
+            
+            try {
+                const payload = JSON.parse(editor.value);
+                const model = payload.model || 'deepseek-chat';
+                const messagesStr = JSON.stringify(payload.messages || [], null, 2);
+                const stream = payload.stream !== undefined ? payload.stream : false;
+                const sessionId = payload.session_id || '';
+                const thinking = payload.thinking !== undefined ? payload.thinking : false;
+                const search = payload.search !== undefined ? payload.search : false;
+                
+                const apiKey = "{% if api_keys %}{{ api_keys.0.decrypted_key }}{% else %}YOUR_API_KEY{% endif %}";
+                
+                // Update Python snippet
+                let extraBody = '';
+                if (sessionId || thinking || search) {
+                    extraBody = `,\n    extra_body={
+        "session_id": ${JSON.stringify(sessionId)},
+        "thinking": ${thinking},
+        "search": ${search}
+    }`;
+                }
+                pythonCode.textContent = `from openai import OpenAI
+
+client = OpenAI(
+    api_key="${apiKey}",
+    base_url="{{ api_base_url }}"
+)
+
+response = client.chat.completions.create(
+    model="${model}",
+    messages=${JSON.stringify(payload.messages || [])},
+    stream=${stream ? 'True' : 'False'}${extraBody}
+)
+print(response.choices[0].message.content)`;
+
+                // Update Node snippet
+                let nodeExtra = '';
+                if (sessionId || thinking || search) {
+                    nodeExtra = `,\n  session_id: ${JSON.stringify(sessionId)},\n  thinking: ${thinking},\n  search: ${search}`;
+                }
+                nodeCode.textContent = `import OpenAI from "openai";
+
+const openai = new OpenAI({
+  apiKey: "${apiKey}",
+  baseURL: "{{ api_base_url }}"
+});
+
+const response = await openai.chat.completions.create({
+  model: "${model}",
+  messages: ${JSON.stringify(payload.messages || [])},
+  stream: ${stream}${nodeExtra}
+});
+
+console.log(response.choices[0].message.content);`;
+
+                // Update cURL snippet
+                const prettyPayload = JSON.stringify(payload, null, 2);
+                curlCode.textContent = `curl {{ api_base_url }}/chat/completions \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer ${apiKey}" \\
+  -d '${prettyPayload}'`;
+
+                // Re-highlight Prism
+                if (window.Prism) {
+                    Prism.highlightElement(pythonCode);
+                    Prism.highlightElement(nodeCode);
+                    Prism.highlightElement(curlCode);
+                }
+            } catch (e) {
+                // Ignore parsing errors while typing
+            }
+        }
+
+        // Initialize scroll observer and playground events
+        window.addEventListener('DOMContentLoaded', () => {
+            const editor = document.getElementById('playground-json-editor');
+            if (editor) {
+                editor.addEventListener('input', updatePlaygroundSnippets);
+                // initial render
+                updatePlaygroundSnippets();
+            }
+
+            // Scroll-spy observer for sticky left navigation
+            const sections = document.querySelectorAll('.doc-section');
+            const navLinks = document.querySelectorAll('.docs-sidebar-link');
+            
+            if (sections.length && navLinks.length && window.IntersectionObserver) {
+                const observerOptions = {
+                    root: null,
+                    rootMargin: '-10% 0px -70% 0px',
+                    threshold: 0
+                };
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const id = entry.target.getAttribute('id');
+                            navLinks.forEach(link => {
+                                link.classList.remove('active');
+                                if (link.getAttribute('href') === `#${id}`) {
+                                    link.classList.add('active');
+                                }
+                            });
+                        }
+                    });
+                }, observerOptions);
+                
+                sections.forEach(section => observer.observe(section));
+            }
+        });
     </script>
 
     <!-- ApexCharts: Request Volume Chart -->
