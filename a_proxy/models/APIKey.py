@@ -10,7 +10,9 @@ class APIKey(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='api_keys')
     name = models.CharField(max_length=255, default='Default Key', help_text='Name to identify this key.')
     key_prefix = models.CharField(max_length=12, help_text='First few characters of the key shown to the user.')
+    last_four = models.CharField(max_length=4, default='', help_text='Last 4 characters of the key.')
     key_hash = models.CharField(max_length=64, unique=True, help_text='Hashed value of the key (SHA-256) for security.')
+    encrypted_value = models.TextField(default='', help_text='Securely encrypted value of the key for copying.')
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -28,5 +30,25 @@ class APIKey(models.Model):
     def hash_key(key_string: str) -> str:
         return hashlib.sha256(key_string.encode()).hexdigest()
 
+    @staticmethod
+    def encrypt_val(raw_key: str) -> str:
+        import base64
+        key = settings.SECRET_KEY.encode()
+        raw_bytes = raw_key.encode()
+        encrypted = bytes(b ^ key[i % len(key)] for i, b in enumerate(raw_bytes))
+        return base64.b64encode(encrypted).decode('utf-8')
+
+    def decrypt_val(self) -> str:
+        import base64
+        if not self.encrypted_value:
+            return ""
+        key = settings.SECRET_KEY.encode()
+        try:
+            encrypted_bytes = base64.b64decode(self.encrypted_value.encode())
+            decrypted = bytes(b ^ key[i % len(key)] for i, b in enumerate(encrypted_bytes))
+            return decrypted.decode('utf-8')
+        except Exception:
+            return ""
+
     def __str__(self):
-        return f"{self.name} ({self.key_prefix}...)"
+        return f"{self.name} (...{self.last_four})"

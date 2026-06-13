@@ -138,4 +138,31 @@ class TestDashboardMetrics:
         assert response.context['active_tab'] == 'docs'
         assert response.context['api_base_url'].endswith('/api/v1')
 
+    def test_rename_api_key(self, client):
+        """Test that posting a rename action updates the key name in the database."""
+        client.login(email='dev_metrics@example.com', password='password123')
+        
+        # 1. Create key
+        key = APIKey.objects.create(
+            user=self.user,
+            name='Old Name',
+            key_prefix='ds-live-1234',
+            key_hash='dummy-hash-123',
+            last_four='abcd',
+            is_active=True
+        )
+        
+        # 2. Rename key
+        response = client.post(reverse('dashboard'), {
+            'action': 'rename',
+            'key_id': key.id,
+            'name': 'New Super Name'
+        })
+        assert response.status_code == 302  # redirect
+        
+        # Verify renamed in database
+        key.refresh_from_db()
+        assert key.name == 'New Super Name'
+
+
 

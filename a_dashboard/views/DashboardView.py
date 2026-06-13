@@ -11,8 +11,17 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['api_keys'] = APIKey.objects.filter(user=self.request.user).order_by('-created_at')
+        
+        # Fetch and decrypt keys for the table
+        api_keys = APIKey.objects.filter(user=self.request.user).order_by('-created_at')
+        for key in api_keys:
+            key.decrypted_key = key.decrypt_val()
+        context['api_keys'] = api_keys
+        
         context['active_tab'] = self.kwargs.get('tab', 'keys')
+        
+        if 'new_raw_key' in self.request.session:
+            context['new_raw_key'] = self.request.session.pop('new_raw_key')
         
         logs = APIRequestLog.objects.filter(user=self.request.user)
         total_requests = logs.count()
@@ -75,12 +84,16 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             raw_key = APIKey.generate_key_string()
             key_hash = APIKey.hash_key(raw_key)
             prefix = raw_key[:12]
+            last_4 = raw_key[-4:]
+            encrypted_val = APIKey.encrypt_val(raw_key)
             
             APIKey.objects.create(
                 user=request.user,
                 name=name,
                 key_prefix=prefix,
+                last_four=last_4,
                 key_hash=key_hash,
+                encrypted_value=encrypted_val,
                 is_active=True
             )
             
@@ -88,6 +101,21 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             request.session['new_raw_key'] = raw_key
             messages.success(request, f"API Key '{name}' generated successfully!")
             
+        elif action == 'rename':
+            key_id = request.POST.get('key_id')
+            new_name = request.POST.get('name', '').strip()
+            if not new_name:
+                messages.error(request, "Key name cannot be empty.")
+            else:
+                try:
+                    key = APIKey.objects.get(id=key_id, user=request.user)
+                    old_name = key.name
+                    key.name = new_name
+                    key.save()
+                    messages.success(request, f"API Key '{old_name}' renamed to '{new_name}' successfully.")
+                except APIKey.DoesNotExist:
+                    messages.error(request, "API Key not found.")
+                    
         elif action == 'toggle':
             key_id = request.POST.get('key_id')
             try:

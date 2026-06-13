@@ -507,6 +507,132 @@
             border-color: rgba(239, 68, 68, 0.2);
         }
 
+        /* Actions Dropdown CSS */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background: #0d0e22;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            z-index: 100;
+            min-width: 140px;
+            padding: 6px 0;
+            margin-top: 4px;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(255,255,255,0.06);
+        }
+
+        .dropdown-item.delete:hover {
+            color: var(--accent-error);
+            background: rgba(239,68,68,0.08);
+        }
+
+        /* Rename Modal CSS */
+        .rename-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .rename-modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .rename-modal-content {
+            background: #12132a;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 460px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .rename-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .rename-modal-header h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+            margin: 0;
+        }
+
+        .btn-modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .btn-modal-close:hover {
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+        }
+
+        .rename-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
         /* Documentation styles */
         .doc-section {
             margin-bottom: 40px;
@@ -676,46 +802,26 @@
         <section id="panel-keys" class="dashboard-tab-panel {% if active_tab == 'keys' %}active{% endif %}">
             <div class="header-panel">
                 <h1>API Management</h1>
-                <button class="btn-action" onclick="togglePopover('gen-key-form')">
+                <button class="btn-action" onclick="openCreateModal()">
                     <i class="fa-solid fa-plus"></i>
                     <span>Generate API Key</span>
                 </button>
             </div>
 
             <!-- Warning and display banner for freshly created key -->
-            {% if request.session.new_raw_key %}
+            {% if new_raw_key %}
                 <div class="new-key-banner">
                     <h4><i class="fa-solid fa-triangle-exclamation"></i> Save your new API key</h4>
                     <p>For security reasons, we can only display this raw key once. Copy it now and save it in a safe place.</p>
                     <div class="key-reveal-container">
-                        <span class="key-string" id="new-key-value">{{ request.session.new_raw_key }}</span>
-                        <button class="btn-copy" onclick="copyTextToClipboard('{{ request.session.new_raw_key }}')">
+                        <span class="key-string" id="new-key-value">{{ new_raw_key }}</span>
+                        <button class="btn-copy" onclick="copyTextToClipboard('{{ new_raw_key }}')">
                             <i class="fa-regular fa-copy"></i>
                             <span>Copy Key</span>
                         </button>
                     </div>
                 </div>
-                <!-- Clean key value from session instantly -->
-                {% widthratio 1 1 0 as dummy %}
             {% endif %}
-
-            <!-- Key Creation Popover Form -->
-            <div id="gen-key-form" class="form-popover">
-                <form method="POST" action="{% url 'dashboard' %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="action" value="generate">
-                    <div class="form-row-group">
-                        <div class="form-input-box">
-                            <label for="key_name">KEY NAME</label>
-                            <input type="text" id="key_name" name="name" required placeholder="e.g. Production Frontend Key">
-                        </div>
-                        <button type="submit" class="btn-action">
-                            <i class="fa-solid fa-circle-check"></i>
-                            <span>Confirm & Create</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
 
             <!-- Stats grid -->
             <div class="stat-grid">
@@ -760,41 +866,42 @@
                             <thead>
                                 <tr>
                                     <th>NAME</th>
-                                    <th>PREFIX</th>
-                                    <th>STATUS</th>
-                                    <th>CREATED</th>
-                                    <th>ACTIONS</th>
+                                    <th>KEY</th>
+                                    <th>DATE CREATED</th>
+                                    <th style="width: 100px;"></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for key in api_keys %}
-                                    <tr>
-                                        <td class="key-name-cell">{{ key.name }}</td>
-                                        <td class="key-prefix-cell">{{ key.key_prefix }}...</td>
-                                        <td>
-                                            <span class="status-badge {% if key.is_active %}status-active{% else %}status-inactive{% endif %}">
-                                                <i class="fa-solid {% if key.is_active %}fa-circle-dot{% else %}fa-circle{% endif %}"></i>
-                                                {{ key.is_active|yesno:"Active,Inactive" }}
-                                            </span>
-                                        </td>
+                                    <tr style="height: 60px; vertical-align: middle;">
+                                        <td class="key-name-cell" style="font-weight: 500;">{{ key.name }}</td>
+                                        <td class="key-prefix-cell" style="font-family: monospace; font-size: 0.95rem; color: var(--text-muted);">...{{ key.last_four }}</td>
                                         <td>{{ key.created_at|date:"M d, Y" }}</td>
-                                        <td class="action-cell">
-                                            <form method="POST" action="{% url 'dashboard' %}" style="display:inline;">
-                                                {% csrf_token %}
-                                                <input type="hidden" name="action" value="toggle">
-                                                <input type="hidden" name="key_id" value="{{ key.id }}">
-                                                <button type="submit" class="btn-table-action" title="Toggle Active Status">
-                                                    <i class="fa-solid fa-power-off"></i>
+                                        <td class="action-cell" style="text-align: right; overflow: visible;">
+                                            <div style="display: inline-flex; gap: 8px; justify-content: flex-end; align-items: center; position: relative;">
+                                                <!-- Copy Button -->
+                                                <button class="btn-table-action" title="Copy API Key" onclick="copyTextToClipboard('{{ key.decrypted_key }}')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px;">
+                                                    <i class="fa-regular fa-copy"></i>
                                                 </button>
-                                            </form>
-                                            <form method="POST" action="{% url 'dashboard' %}" style="display:inline;" onsubmit="return confirm('Are you sure you want to permanently delete this key?');">
-                                                {% csrf_token %}
-                                                <input type="hidden" name="action" value="delete">
-                                                <input type="hidden" name="key_id" value="{{ key.id }}">
-                                                <button type="submit" class="btn-table-action delete" title="Revoke / Delete Key">
-                                                    <i class="fa-regular fa-trash-can"></i>
-                                                </button>
-                                            </form>
+                                                
+                                                <!-- Dropdown Actions Menu -->
+                                                <div class="dropdown">
+                                                    <button class="btn-table-action dropdown-toggle" onclick="toggleDropdownMenu(event, 'dropdown-{{ key.id }}')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px;">
+                                                        <i class="fa-solid fa-ellipsis-vertical"></i>
+                                                    </button>
+                                                    <div id="dropdown-{{ key.id }}" class="dropdown-menu">
+                                                        <a class="dropdown-item" onclick="openRenameModal('{{ key.id }}', '{{ key.name }}')">
+                                                            <i class="fa-solid fa-pen" style="font-size: 0.8rem; opacity: 0.8;"></i> Rename API key
+                                                        </a>
+                                                        <a class="dropdown-item" onclick="submitToggle('{{ key.id }}')">
+                                                            <i class="fa-solid fa-power-off" style="font-size: 0.8rem; opacity: 0.8;"></i> {% if key.is_active %}Deactivate key{% else %}Activate key{% endif %}
+                                                        </a>
+                                                        <a class="dropdown-item delete" onclick="confirmDelete('{{ key.id }}')">
+                                                            <i class="fa-regular fa-trash-can" style="font-size: 0.8rem; opacity: 0.8;"></i> Delete key
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </td>
                                     </tr>
                                 {% endfor %}
@@ -1103,8 +1210,6 @@ for chunk in response:
 
     <!-- JavaScript code for smooth transitions and copy tasks -->
     <script>
-
-
         // Toggle generation form popover
         function togglePopover(elementId) {
             const el = document.getElementById(elementId);
@@ -1129,6 +1234,122 @@ for chunk in response:
                 toast.style.display = 'none';
             }, 3000);
         }
+
+        // Dropdown menus
+        function toggleDropdownMenu(event, dropdownId) {
+            event.stopPropagation();
+            // Close other dropdowns
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                if (menu.id !== dropdownId) {
+                    menu.classList.remove('show');
+                }
+            });
+            const menu = document.getElementById(dropdownId);
+            menu.classList.toggle('show');
+        }
+
+        // Close dropdowns on document click
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        });
+
+        // Toggle action
+        function submitToggle(keyId) {
+            document.getElementById('toggle-key-id').value = keyId;
+            document.getElementById('form-toggle-key').submit();
+        }
+
+        // Delete action
+        function confirmDelete(keyId) {
+            if (confirm('Are you sure you want to permanently delete this key?')) {
+                document.getElementById('delete-key-id').value = keyId;
+                document.getElementById('form-delete-key').submit();
+            }
+        }
+
+        // Rename modal
+        function openRenameModal(keyId, currentName) {
+            document.getElementById('rename-key-id').value = keyId;
+            document.getElementById('rename_key_name').value = currentName;
+            document.getElementById('rename-modal-el').classList.add('show');
+        }
+
+        function closeRenameModal() {
+            document.getElementById('rename-modal-el').classList.remove('show');
+        }
+
+        // Create modal
+        function openCreateModal() {
+            document.getElementById('gen-key-modal').classList.add('show');
+        }
+
+        function closeCreateModal() {
+            document.getElementById('gen-key-modal').classList.remove('show');
+        }
     </script>
+
+    <!-- Hidden Action Forms -->
+    <form id="form-toggle-key" method="POST" action="{% url 'dashboard' %}" style="display:none;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="toggle">
+        <input type="hidden" id="toggle-key-id" name="key_id">
+    </form>
+
+    <form id="form-delete-key" method="POST" action="{% url 'dashboard' %}" style="display:none;">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete">
+        <input type="hidden" id="delete-key-id" name="key_id">
+    </form>
+
+    <!-- Create API Key Modal Overlay -->
+    <div id="gen-key-modal" class="rename-modal">
+        <div class="rename-modal-content">
+            <div class="rename-modal-header">
+                <h3>Create API key</h3>
+                <button class="btn-modal-close" onclick="closeCreateModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form method="POST" action="{% url 'dashboard' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="generate">
+                <div class="form-input-box" style="margin-top: 15px;">
+                    <label for="key_name_input" style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted);">Name your key</label>
+                    <input type="text" id="key_name_input" name="name" required placeholder="e.g. Production Frontend Key" style="width: 100%; padding: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+                </div>
+                <div class="rename-modal-actions">
+                    <button type="button" class="btn-action" style="background: transparent; border: 1px solid var(--border); color: #fff;" onclick="closeCreateModal()">Cancel</button>
+                    <button type="submit" class="btn-action" style="background: var(--primary); color: #000; font-weight: bold;">Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Rename API Key Modal Overlay -->
+    <div id="rename-modal-el" class="rename-modal">
+        <div class="rename-modal-content">
+            <div class="rename-modal-header">
+                <h3>Rename API key</h3>
+                <button class="btn-modal-close" onclick="closeRenameModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form method="POST" action="{% url 'dashboard' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="rename">
+                <input type="hidden" id="rename-key-id" name="key_id">
+                <div class="form-input-box" style="margin-top: 15px;">
+                    <label for="rename_key_name" style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted);">Name your key</label>
+                    <input type="text" id="rename_key_name" name="name" required style="width: 100%; padding: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+                </div>
+                <div class="rename-modal-actions">
+                    <button type="button" class="btn-action" style="background: transparent; border: 1px solid var(--border); color: #fff;" onclick="closeRenameModal()">Cancel</button>
+                    <button type="submit" class="btn-action" style="background: var(--primary); color: #000; font-weight: bold;">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </body>
 </html>
