@@ -51,15 +51,11 @@ class CustomUser(AbstractBaseUser, PermissionsMixin, BaseModel):
         unique=True,
         help_text='Required. Enter a valid email address.'
     )
-    full_name = models.CharField(
-        max_length=255,
-        help_text='User full name'
-    )
-    phone_number = models.CharField(
-        max_length=20,
-        null=True,
-        blank=True,
-        help_text='User mobile number'
+    username = models.CharField(
+        verbose_name='Username',
+        max_length=150,
+        unique=True,
+        help_text='Required. 150 characters or fewer.'
     )
 
     # Required fields from AbstractBaseUser
