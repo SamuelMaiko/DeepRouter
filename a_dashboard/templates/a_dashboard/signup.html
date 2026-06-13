@@ -287,7 +287,7 @@
                     <div class="form-group">
                         <label for="password">PASSWORD</label>
                         <div class="input-wrapper">
-                            <input type="password" id="password" name="password" required placeholder="Min 8 characters" autocomplete="new-password">
+                            <input type="password" id="password" name="password" required minlength="8" placeholder="Min 8 characters" autocomplete="new-password">
                             <i class="fa-solid fa-lock"></i>
                         </div>
                     </div>
@@ -295,7 +295,7 @@
                     <div class="form-group">
                         <label for="confirm_password">CONFIRM PASSWORD</label>
                         <div class="input-wrapper">
-                            <input type="password" id="confirm_password" name="confirm_password" required placeholder="Re-enter password" autocomplete="new-password">
+                            <input type="password" id="confirm_password" name="confirm_password" required minlength="8" placeholder="Re-enter password" autocomplete="new-password">
                             <i class="fa-solid fa-lock-open"></i>
                         </div>
                     </div>
@@ -312,5 +312,30 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+            
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                
+                // Display error message matching django styling
+                let alertEl = document.querySelector('.alert-error');
+                if (!alertEl) {
+                    alertEl = document.createElement('div');
+                    alertEl.className = 'alert alert-error';
+                    alertEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> <span class="error-msg"></span>';
+                    const card = document.querySelector('.card');
+                    card.insertBefore(alertEl, card.firstChild);
+                }
+                alertEl.querySelector('.error-msg').innerText = 'Passwords do not match.';
+                alertEl.style.animation = 'none';
+                alertEl.offsetHeight; // trigger reflow
+                alertEl.style.animation = 'shake 0.5s ease-in-out';
+            }
+        });
+    </script>
 </body>
 </html>

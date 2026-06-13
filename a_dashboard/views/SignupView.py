@@ -23,14 +23,6 @@ class SignupView(View):
             messages.error(request, 'Please fill in all required fields.')
             return render(request, 'a_dashboard/signup.html')
 
-        if password != confirm_password:
-            messages.error(request, 'Passwords do not match.')
-            return render(request, 'a_dashboard/signup.html')
-
-        if len(password) < 8:
-            messages.error(request, 'Password must be at least 8 characters long.')
-            return render(request, 'a_dashboard/signup.html')
-
         if CustomUser.objects.filter(email=email).exists():
             messages.error(request, 'A user with this email already exists.')
             return render(request, 'a_dashboard/signup.html')
