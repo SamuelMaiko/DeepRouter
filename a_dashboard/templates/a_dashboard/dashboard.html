@@ -576,6 +576,19 @@
             pointer-events: auto;
         }
 
+        .clickable-key-link {
+            color: #3b82f6;
+            cursor: pointer;
+            text-decoration: none;
+            font-family: monospace;
+            font-weight: 500;
+            transition: text-decoration 0.2s;
+        }
+
+        .clickable-key-link:hover {
+            text-decoration: underline;
+        }
+
         .rename-modal-content {
             background: #12132a;
             border: 1px solid var(--border);
@@ -808,20 +821,7 @@
                 </button>
             </div>
 
-            <!-- Warning and display banner for freshly created key -->
-            {% if new_raw_key %}
-                <div class="new-key-banner">
-                    <h4><i class="fa-solid fa-triangle-exclamation"></i> Save your new API key</h4>
-                    <p>For security reasons, we can only display this raw key once. Copy it now and save it in a safe place.</p>
-                    <div class="key-reveal-container">
-                        <span class="key-string" id="new-key-value">{{ new_raw_key }}</span>
-                        <button class="btn-copy" onclick="copyTextToClipboard('{{ new_raw_key }}')">
-                            <i class="fa-regular fa-copy"></i>
-                            <span>Copy Key</span>
-                        </button>
-                    </div>
-                </div>
-            {% endif %}
+
 
             <!-- Stats grid -->
             <div class="stat-grid">
@@ -875,7 +875,9 @@
                                 {% for key in api_keys %}
                                     <tr style="height: 60px; vertical-align: middle;">
                                         <td class="key-name-cell" style="font-weight: 500;">{{ key.name }}</td>
-                                        <td class="key-prefix-cell" style="font-family: monospace; font-size: 0.95rem; color: var(--text-muted);">...{{ key.last_four }}</td>
+                                        <td style="font-family: monospace; font-size: 0.95rem; vertical-align: middle;">
+                                            <a href="#" class="clickable-key-link" onclick="openDetailsModal(event, '{{ key.id }}', '{{ key.name }}', '{{ key.decrypted_key }}')">...{{ key.last_four }}</a>
+                                        </td>
                                         <td>{{ key.created_at|date:"M d, Y" }}</td>
                                         <td class="action-cell" style="text-align: right; overflow: visible;">
                                             <div style="display: inline-flex; gap: 8px; justify-content: flex-end; align-items: center; position: relative;">
@@ -1288,6 +1290,42 @@ for chunk in response:
         function closeCreateModal() {
             document.getElementById('gen-key-modal').classList.remove('show');
         }
+
+        // Details modal
+        let detailsKeyId = null;
+        let detailsKeyValue = '';
+
+        function openDetailsModal(e, keyId, keyName, keyValue) {
+            if (e) e.preventDefault();
+            detailsKeyId = keyId;
+            detailsKeyValue = keyValue;
+            document.getElementById('details-key-name').innerText = keyName;
+            document.getElementById('details-key-val').innerText = keyValue;
+            document.getElementById('details-modal-el').classList.add('show');
+        }
+
+        function closeDetailsModal() {
+            document.getElementById('details-modal-el').classList.remove('show');
+        }
+
+        function copyDetailsKey() {
+            if (detailsKeyValue) {
+                copyTextToClipboard(detailsKeyValue);
+            }
+        }
+
+        function detailsConfirmDelete() {
+            if (detailsKeyId) {
+                closeDetailsModal();
+                confirmDelete(detailsKeyId);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', (event) => {
+            {% if new_raw_key %}
+                openDetailsModal(null, '{{ new_key_id }}', '{{ new_key_name }}', '{{ new_raw_key }}');
+            {% endif %}
+        });
     </script>
 
     <!-- Hidden Action Forms -->
@@ -1349,6 +1387,40 @@ for chunk in response:
                     <button type="submit" class="btn-action" style="background: var(--primary); color: #000; font-weight: bold;">Update</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- API Key Details Modal Overlay -->
+    <div id="details-modal-el" class="rename-modal">
+        <div class="rename-modal-content" style="max-width: 500px;">
+            <div class="rename-modal-header">
+                <h3>API Key Details</h3>
+                <button class="btn-modal-close" onclick="closeDetailsModal()">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div style="margin-top: 15px;">
+                <label style="display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted);">Name</label>
+                <div id="details-key-name" style="font-weight: 500; font-size: 1.05rem; color: #fff; margin-bottom: 20px;"></div>
+                
+                <label style="display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted);">API Key</label>
+                <div style="position: relative; display: flex; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 20px;">
+                    <span id="details-key-val" style="font-family: monospace; font-size: 0.95rem; color: #fff; word-break: break-all; user-select: all; padding-right: 35px;"></span>
+                    <button class="btn-table-action" onclick="copyDetailsKey()" style="position: absolute; right: 10px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px;" title="Copy to clipboard">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+                <button type="button" class="btn-action" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: var(--accent-error); font-weight: 500;" onclick="detailsConfirmDelete()">
+                    <i class="fa-regular fa-trash-can" style="margin-right: 6px;"></i> Delete Key
+                </button>
+                
+                <button type="button" class="btn-action" style="background: var(--primary); color: #000; font-weight: bold;" onclick="copyDetailsKey()">
+                    <i class="fa-regular fa-copy" style="margin-right: 6px;"></i> Copy Key
+                </button>
+            </div>
         </div>
     </div>
 </body>

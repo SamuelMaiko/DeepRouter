@@ -22,6 +22,8 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         
         if 'new_raw_key' in self.request.session:
             context['new_raw_key'] = self.request.session.pop('new_raw_key')
+            context['new_key_name'] = self.request.session.pop('new_key_name', '')
+            context['new_key_id'] = self.request.session.pop('new_key_id', None)
         
         logs = APIRequestLog.objects.filter(user=self.request.user)
         total_requests = logs.count()
@@ -87,7 +89,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             last_4 = raw_key[-4:]
             encrypted_val = APIKey.encrypt_val(raw_key)
             
-            APIKey.objects.create(
+            key_obj = APIKey.objects.create(
                 user=request.user,
                 name=name,
                 key_prefix=prefix,
@@ -97,8 +99,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
                 is_active=True
             )
             
-            # Store the raw key in session so we can display it once on reload
             request.session['new_raw_key'] = raw_key
+            request.session['new_key_name'] = name
+            request.session['new_key_id'] = key_obj.id
             messages.success(request, f"API Key '{name}' generated successfully!")
             
         elif action == 'rename':
