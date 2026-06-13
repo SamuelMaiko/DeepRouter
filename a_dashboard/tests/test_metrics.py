@@ -1,0 +1,110 @@
+import pytest
+from unittest.mock import patch, MagicMock
+from django.urls import reverse
+from a_dashboard.models import CustomUser
+from a_proxy.models import APIKey, DeepSeekToken, APIRequestLog
+
+@pytest.mark.django_db
+class TestDashboardMetrics:
+    @pytest.fixture(autouse=True)
+    def setup_method(self):
+        self.user = CustomUser.objects.create_user(
+            email='dev_metrics@example.com',
+            username='dev_metrics',
+            password='password123'
+        )
+        
+        self.raw_key = APIKey.generate_key_string()
+        self.key_hash = APIKey.hash_key(self.raw_key)
+        self.api_key = APIKey.objects.create(
+            user=self.user,
+            name='Metrics Key',
+            key_prefix=self.raw_key[:12],
+            key_hash=self.key_hash,
+            is_active=True
+        )
+
+        self.ds_token = DeepSeekToken.objects.create(
+            token_value='mock-token-metrics',
+            is_active=True
+        )
+
+    def test_dashboard_view_aggregates_correctly(self, client):
+        """Test that the dashboard aggregates statistics and fetches logs for the logged-in user."""
+        # 1. Log in the user
+        client.login(email='dev_metrics@example.com', password='password123')
+        
+        # 2. Setup mock request logs in the database
+        APIRequestLog.objects.create(
+            user=self.user,
+            api_key=self.api_key,
+            endpoint='/v1/chat/completions',
+            status_code=200,
+            latency=150,
+            model='deepseek-chat',
+            prompt_tokens=10,
+            completion_tokens=20,
+            total_tokens=30
+        )
+        APIRequestLog.objects.create(
+            user=self.user,
+            api_key=self.api_key,
+            endpoint='/v1/chat/completions',
+            status_code=502,
+            latency=250,
+            model='deepseek-reasoner',
+            prompt_tokens=15,
+            completion_tokens=0,
+            total_tokens=15
+        )
+
+        url = reverse('dashboard')
+        response = client.get(url)
+        
+        assert response.status_code == 200
+        stats = response.context['stats']
+        assert stats['total_requests'] == 2
+        assert stats['success_rate'] == '50.0%'
+        assert stats['average_latency'] == '200ms'
+        
+        logs = list(response.context['request_logs'])
+        assert len(logs) == 2
+        assert logs[0].model == 'deepseek-reasoner'  # ordered by -timestamp
+
+    @patch('a_proxy.views.ChatCompletionsView.DeepSeekAPI')
+    def test_completions_logging_blocking(self, mock_api_class, client):
+        """Test that a blocking completions call successfully logs to APIRequestLog."""
+        mock_api_instance = MagicMock()
+        mock_api_class.return_value = mock_api_instance
+        mock_api_instance.create_chat_session.return_value = 'session-999'
+        mock_api_instance.chat_completion.return_value = [
+            {'type': 'ready', 'response_message_id': 'msg-999'},
+            {'type': 'content', 'content': 'Hello metrics'},
+            {'type': 'complete'}
+        ]
+
+        url = reverse('chat_completions')
+        headers = {'HTTP_AUTHORIZATION': f'Bearer {self.raw_key}'}
+        data = {
+            'model': 'deepseek-chat',
+            'messages': [{'role': 'user', 'content': 'Hello'}],
+            'stream': False
+        }
+        
+        # Confirm no logs initially
+        assert APIRequestLog.objects.filter(user=self.user).count() == 0
+
+        response = client.post(url, data, content_type='application/json', **headers)
+        
+        assert response.status_code == 200
+        
+        # Confirm log was created
+        logs = APIRequestLog.objects.filter(user=self.user)
+        assert logs.count() == 1
+        log = logs.first()
+        assert log.status_code == 200
+        assert log.endpoint == '/v1/chat/completions'
+        assert log.model == 'deepseek-chat'
+        assert log.latency >= 0
+        assert log.prompt_tokens == 1  # 'Hello' is 1 word, 1 * 1.3 = 1 token
+        assert log.completion_tokens == 2  # 'Hello metrics' is 2 words, 2 * 1.3 = 2 tokens
