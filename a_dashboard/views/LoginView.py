@@ -18,7 +18,7 @@ class LoginView(View):
 
         if not email or not password:
             messages.error(request, 'Please provide both email and password.')
-            return render(request, 'a_dashboard/login.html')
+            return render(request, 'a_dashboard/login.html', {'email': email})
 
         user = authenticate(request, email=email, password=password)
         if user is not None:
@@ -27,4 +27,4 @@ class LoginView(View):
             return redirect('dashboard')
         else:
             messages.error(request, 'Invalid email or password.')
-            return render(request, 'a_dashboard/login.html')
+            return render(request, 'a_dashboard/login.html', {'email': email})
