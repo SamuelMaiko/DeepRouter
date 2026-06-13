@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,7 +32,7 @@
 
         body {
             background-color: var(--bg-dark);
-            background-image: 
+            background-image:
                 radial-gradient(at 0% 0%, rgba(127, 0, 255, 0.1) 0px, transparent 50%),
                 radial-gradient(at 100% 100%, rgba(0, 242, 254, 0.08) 0px, transparent 50%);
             color: var(--text-main);
@@ -105,7 +106,8 @@
             cursor: pointer;
         }
 
-        .menu-link:hover, .menu-link.active {
+        .menu-link:hover,
+        .menu-link.active {
             color: #fff;
             background: rgba(255, 255, 255, 0.05);
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -201,7 +203,7 @@
             padding: 16px 24px;
             border-radius: 12px;
             font-weight: 600;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
             display: flex;
             align-items: center;
             gap: 12px;
@@ -483,7 +485,7 @@
         }
 
         .btn-table-action {
-            background: rgba(255,255,255,0.03);
+            background: rgba(255, 255, 255, 0.03);
             border: 1px solid var(--border);
             color: var(--text-muted);
             width: 32px;
@@ -498,7 +500,7 @@
 
         .btn-table-action:hover {
             color: #fff;
-            background: rgba(255,255,255,0.08);
+            background: rgba(255, 255, 255, 0.08);
         }
 
         .btn-table-action.delete:hover {
@@ -521,7 +523,7 @@
             background: #0d0e22;
             border: 1px solid var(--border);
             border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
             z-index: 100;
             min-width: 140px;
             padding: 6px 0;
@@ -541,16 +543,17 @@
             text-decoration: none;
             font-size: 0.85rem;
             cursor: pointer;
+            white-space: nowrap;
             transition: background 0.15s ease;
         }
 
         .dropdown-item:hover {
-            background: rgba(255,255,255,0.06);
+            background: rgba(255, 255, 255, 0.06);
         }
 
         .dropdown-item.delete:hover {
             color: var(--accent-error);
-            background: rgba(239,68,68,0.08);
+            background: rgba(239, 68, 68, 0.08);
         }
 
         /* Rename Modal CSS */
@@ -596,13 +599,20 @@
             width: 100%;
             max-width: 460px;
             padding: 24px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
             animation: modalSlideIn 0.3s ease-out;
         }
 
         @keyframes modalSlideIn {
-            from { transform: translateY(-20px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
         }
 
         .rename-modal-header {
@@ -635,7 +645,7 @@
         }
 
         .btn-modal-close:hover {
-            background: rgba(255,255,255,0.06);
+            background: rgba(255, 255, 255, 0.06);
             color: #fff;
         }
 
@@ -684,7 +694,7 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 12px;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             padding-bottom: 8px;
             font-size: 0.8rem;
             color: var(--text-muted);
@@ -749,16 +759,31 @@
 
         /* Animations */
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         @keyframes slideInRight {
-            from { transform: translateX(100%); opacity: 0; }
-            to { transform: translateX(0); opacity: 1; }
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
         }
     </style>
 </head>
+
 <body>
 
     <!-- Left Sidebar -->
@@ -777,13 +802,15 @@
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="{% url 'dashboard_usage' %}" class="menu-link {% if active_tab == 'usage' %}active{% endif %}">
+                    <a href="{% url 'dashboard_usage' %}"
+                        class="menu-link {% if active_tab == 'usage' %}active{% endif %}">
                         <i class="fa-solid fa-chart-line"></i>
                         <span>Usage Logs</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a href="{% url 'dashboard_docs' %}" class="menu-link {% if active_tab == 'docs' %}active{% endif %}">
+                    <a href="{% url 'dashboard_docs' %}"
+                        class="menu-link {% if active_tab == 'docs' %}active{% endif %}">
                         <i class="fa-solid fa-book-open"></i>
                         <span>Documentation</span>
                     </a>
@@ -804,7 +831,7 @@
 
     <!-- Main Content Box -->
     <main class="main-content">
-        
+
         <!-- Toast message for JS copy alerts -->
         <div id="toast-el" class="toast-notification" style="display: none;">
             <i class="fa-solid fa-circle-check"></i>
@@ -862,55 +889,65 @@
 
                 <div class="keys-table-container" style="min-height: 260px;">
                     {% if api_keys %}
-                        <table class="keys-table">
-                            <thead>
-                                <tr>
-                                    <th>NAME</th>
-                                    <th>KEY</th>
-                                    <th>DATE CREATED</th>
-                                    <th style="width: 100px;"></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for key in api_keys %}
-                                    <tr style="height: 60px; vertical-align: middle;">
-                                        <td class="key-name-cell" style="font-weight: 500;">{{ key.name }}</td>
-                                        <td style="font-family: monospace; font-size: 0.95rem; vertical-align: middle;">
-                                            <a href="#" class="clickable-key-link" onclick="openDetailsModal(event, '{{ key.id }}', '{{ key.name }}', '{{ key.decrypted_key }}')">...{{ key.last_four }}</a>
-                                        </td>
-                                        <td>{{ key.created_at|date:"M d, Y" }}</td>
-                                        <td class="action-cell" style="text-align: right; overflow: visible;">
-                                            <div style="display: inline-flex; gap: 8px; justify-content: flex-end; align-items: center; position: relative;">
-                                                <!-- Copy Button -->
-                                                <button class="btn-table-action" title="Copy API Key" onclick="copyTextToClipboard('{{ key.decrypted_key }}')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px;">
-                                                    <i class="fa-regular fa-copy"></i>
-                                                </button>
-                                                
-                                                <!-- Dropdown Actions Menu -->
-                                                <div class="dropdown">
-                                                    <button class="btn-table-action dropdown-toggle" onclick="toggleDropdownMenu(event, 'dropdown-{{ key.id }}')" style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px;">
-                                                        <i class="fa-solid fa-ellipsis-vertical"></i>
-                                                    </button>
-                                                    <div id="dropdown-{{ key.id }}" class="dropdown-menu">
-                                                        <a class="dropdown-item" onclick="openRenameModal('{{ key.id }}', '{{ key.name }}')">
-                                                            <i class="fa-solid fa-pen" style="font-size: 0.8rem; opacity: 0.8;"></i> Rename API key
-                                                        </a>
-                                                        <a class="dropdown-item delete" onclick="confirmDelete('{{ key.id }}')">
-                                                            <i class="fa-regular fa-trash-can" style="font-size: 0.8rem; opacity: 0.8;"></i> Delete key
-                                                        </a>
-                                                    </div>
-                                                </div>
+                    <table class="keys-table">
+                        <thead>
+                            <tr>
+                                <th>NAME</th>
+                                <th>KEY</th>
+                                <th>DATE CREATED</th>
+                                <th style="width: 100px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for key in api_keys %}
+                            <tr style="height: 60px; vertical-align: middle;">
+                                <td class="key-name-cell" style="font-weight: 500;">{{ key.name }}</td>
+                                <td style="font-family: monospace; font-size: 0.95rem; vertical-align: middle;">
+                                    <a href="#" class="clickable-key-link"
+                                        onclick="openDetailsModal(event, '{{ key.id }}', '{{ key.name }}', '{{ key.decrypted_key }}')">...{{ key.last_four }}</a>
+                                </td>
+                                <td>{{ key.created_at|date:"M d, Y" }}</td>
+                                <td class="action-cell" style="text-align: right; overflow: visible;">
+                                    <div
+                                        style="display: inline-flex; gap: 8px; justify-content: flex-end; align-items: center; position: relative;">
+                                        <!-- Copy Button -->
+                                        <button class="btn-table-action" title="Copy API Key"
+                                            onclick="copyTextToClipboard('{{ key.decrypted_key }}')"
+                                            style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px;">
+                                            <i class="fa-regular fa-copy"></i>
+                                        </button>
+
+                                        <!-- Dropdown Actions Menu -->
+                                        <div class="dropdown">
+                                            <button class="btn-table-action dropdown-toggle"
+                                                onclick="toggleDropdownMenu(event, 'dropdown-{{ key.id }}')"
+                                                style="background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px;">
+                                                <i class="fa-solid fa-ellipsis-vertical"></i>
+                                            </button>
+                                            <div id="dropdown-{{ key.id }}" class="dropdown-menu">
+                                                <a class="dropdown-item"
+                                                    onclick="openRenameModal('{{ key.id }}', '{{ key.name }}')">
+                                                    <i class="fa-solid fa-pen"
+                                                        style="font-size: 0.8rem; opacity: 0.8;"></i> Rename key
+                                                </a>
+                                                <a class="dropdown-item delete" onclick="confirmDelete('{{ key.id }}')">
+                                                    <i class="fa-regular fa-trash-can"
+                                                        style="font-size: 0.8rem; opacity: 0.8;"></i> Delete key
+                                                </a>
                                             </div>
-                                        </td>
-                                    </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                     {% else %}
-                        <div style="text-align: center; padding: 40px 0; color: var(--text-muted);">
-                            <i class="fa-regular fa-folder-open" style="font-size: 2.5rem; margin-bottom: 15px; display: block; opacity: 0.5;"></i>
-                            No API Keys generated yet. Click "Generate API Key" to create one.
-                        </div>
+                    <div style="text-align: center; padding: 40px 0; color: var(--text-muted);">
+                        <i class="fa-regular fa-folder-open"
+                            style="font-size: 2.5rem; margin-bottom: 15px; display: block; opacity: 0.5;"></i>
+                        No API Keys generated yet. Click "Generate API Key" to create one.
+                    </div>
                     {% endif %}
                 </div>
             </div>
@@ -930,10 +967,10 @@
                     </div>
                     <div class="mock-bar-chart">
                         {% for bar in request_distribution %}
-                            <div class="bar-wrapper">
-                                <div class="chart-bar" style="height: {{ bar.height }}%;" title="{{ bar.label }}"></div>
-                                <div class="chart-label">{{ bar.label }}</div>
-                            </div>
+                        <div class="bar-wrapper">
+                            <div class="chart-bar" style="height: {{ bar.height }}%;" title="{{ bar.label }}"></div>
+                            <div class="chart-label">{{ bar.label }}</div>
+                        </div>
                         {% endfor %}
                     </div>
                 </div>
@@ -956,28 +993,30 @@
                         </thead>
                         <tbody>
                             {% if request_logs %}
-                                {% for log in request_logs %}
-                                    <tr>
-                                        <td style="color: var(--text-muted);">{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
-                                        <td>{{ log.endpoint }}</td>
-                                        <td>
-                                            {% if log.status_code < 400 %}
-                                                <span class="status-badge status-active"><i class="fa-solid fa-circle-check"></i> {{ log.status_code }} OK</span>
-                                            {% else %}
-                                                <span class="status-badge status-inactive"><i class="fa-solid fa-circle-xmark"></i> {{ log.status_code }} ERROR</span>
-                                            {% endif %}
-                                        </td>
-                                        <td>{{ log.latency }}ms</td>
-                                        <td>{{ log.model }}</td>
-                                    </tr>
-                                {% endfor %}
+                            {% for log in request_logs %}
+                            <tr>
+                                <td style="color: var(--text-muted);">{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+                                <td>{{ log.endpoint }}</td>
+                                <td>
+                                    {% if log.status_code < 400 %} <span class="status-badge status-active"><i
+                                            class="fa-solid fa-circle-check"></i> {{ log.status_code }} OK</span>
+                                        {% else %}
+                                        <span class="status-badge status-inactive"><i
+                                                class="fa-solid fa-circle-xmark"></i> {{ log.status_code }} ERROR</span>
+                                        {% endif %}
+                                </td>
+                                <td>{{ log.latency }}ms</td>
+                                <td>{{ log.model }}</td>
+                            </tr>
+                            {% endfor %}
                             {% else %}
-                                <tr>
-                                    <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
-                                        <i class="fa-solid fa-chart-line" style="font-size: 2.5rem; margin-bottom: 15px; display: block; opacity: 0.5;"></i>
-                                        No request logs recorded yet. Send requests using an API Key.
-                                    </td>
-                                </tr>
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+                                    <i class="fa-solid fa-chart-line"
+                                        style="font-size: 2.5rem; margin-bottom: 15px; display: block; opacity: 0.5;"></i>
+                                    No request logs recorded yet. Send requests using an API Key.
+                                </td>
+                            </tr>
                             {% endif %}
                         </tbody>
                     </table>
@@ -992,12 +1031,17 @@
             </div>
 
             <!-- Dynamic Base URL Banner -->
-            <div class="card-container" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); backdrop-filter: blur(10px);">
+            <div class="card-container"
+                style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); backdrop-filter: blur(10px);">
                 <div style="display: flex; flex-direction: column; gap: 4px;">
-                    <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">API BASE URL</span>
-                    <code id="api-base-url-text" style="font-size: 1.15rem; color: var(--primary); font-family: monospace; font-weight: 600;">{{ api_base_url }}</code>
+                    <span
+                        style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">API
+                        BASE URL</span>
+                    <code id="api-base-url-text"
+                        style="font-size: 1.15rem; color: var(--primary); font-family: monospace; font-weight: 600;">{{ api_base_url }}</code>
                 </div>
-                <button class="btn-action" style="padding: 10px 18px; font-size: 0.9rem; border-radius: 8px;" onclick="copyTextToClipboard(document.getElementById('api-base-url-text').innerText)">
+                <button class="btn-action" style="padding: 10px 18px; font-size: 0.9rem; border-radius: 8px;"
+                    onclick="copyTextToClipboard(document.getElementById('api-base-url-text').innerText)">
                     <i class="fa-regular fa-copy"></i>
                     <span>Copy Base URL</span>
                 </button>
@@ -1006,8 +1050,9 @@
             <div class="card-container">
                 <div class="doc-section">
                     <h3>OpenAI-Compatible Endpoint Reference</h3>
-                    <p>DeepRouter exposes a fully OpenAI-compatible chat completions interface. You can replace the standard OpenAI base URL and inject your generated DeepRouter live API key to authenticate.</p>
-                    
+                    <p>DeepRouter exposes a fully OpenAI-compatible chat completions interface. You can replace the
+                        standard OpenAI base URL and inject your generated DeepRouter live API key to authenticate.</p>
+
                     <div style="margin-top: 20px; overflow-x: auto;">
                         <table class="keys-table" style="background: transparent;">
                             <thead>
@@ -1019,7 +1064,9 @@
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td><span style="background: var(--primary); color: #000; font-weight: bold; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">POST</span></td>
+                                    <td><span
+                                            style="background: var(--primary); color: #000; font-weight: bold; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">POST</span>
+                                    </td>
                                     <td><code>/chat/completions</code></td>
                                     <td style="font-size: 0.85rem; color: var(--text-muted);">
                                         <code>Content-Type: application/json</code><br>
@@ -1031,7 +1078,8 @@
                     </div>
                 </div>
 
-                <div class="doc-section" style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+                <div class="doc-section"
+                    style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
                     <h3>Request Body Schema</h3>
                     <div style="margin-top: 15px; overflow-x: auto;">
                         <table class="keys-table" style="background: transparent;">
@@ -1060,13 +1108,16 @@
                                     <td><code>stream</code></td>
                                     <td style="color: var(--text-muted);">boolean</td>
                                     <td>No</td>
-                                    <td>Set to <code>true</code> to enable Server-Sent Events (SSE) token streaming. Defaults to <code>false</code>.</td>
+                                    <td>Set to <code>true</code> to enable Server-Sent Events (SSE) token streaming.
+                                        Defaults to <code>false</code>.</td>
                                 </tr>
                                 <tr>
                                     <td><code>session_id</code></td>
                                     <td style="color: var(--text-muted);">string</td>
                                     <td>No</td>
-                                    <td>Provide a unique identifier (e.g. uuid) to trigger thread history context. Continuing with the same <code>session_id</code> maintains conversation history automatically.</td>
+                                    <td>Provide a unique identifier (e.g. uuid) to trigger thread history context.
+                                        Continuing with the same <code>session_id</code> maintains conversation history
+                                        automatically.</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1074,14 +1125,19 @@
                 </div>
 
                 <!-- Scenario 1 -->
-                <div class="doc-section" style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 30px;">
+                <div class="doc-section"
+                    style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 30px;">
                     <h3>1. Non-Contextual (Unpersisted) Requests</h3>
-                    <p>Ideal for one-off completions or simple tasks where you manage the conversation context manually.</p>
-                    
+                    <p>Ideal for one-off completions or simple tasks where you manage the conversation context manually.
+                    </p>
+
                     <div class="code-block" style="margin-top: 15px;">
                         <div class="code-block-header">
                             <span>BASH / CURL</span>
-                            <button onclick="copyTextToClipboard(document.getElementById('code-curl-non-context').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            <button
+                                onclick="copyTextToClipboard(document.getElementById('code-curl-non-context').innerText)"
+                                style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i
+                                    class="fa-regular fa-copy"></i> Copy</button>
                         </div>
                         <pre id="code-curl-non-context">curl {{ api_base_url }}/chat/completions \
   -H "Content-Type: application/json" \
@@ -1096,7 +1152,10 @@
                     <div class="code-block" style="margin-top: 20px;">
                         <div class="code-block-header">
                             <span>PYTHON (OpenAI SDK)</span>
-                            <button onclick="copyTextToClipboard(document.getElementById('code-py-non-context').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            <button
+                                onclick="copyTextToClipboard(document.getElementById('code-py-non-context').innerText)"
+                                style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i
+                                    class="fa-regular fa-copy"></i> Copy</button>
                         </div>
                         <pre id="code-py-non-context">from openai import OpenAI
 
@@ -1115,14 +1174,20 @@ print(response.choices[0].message.content)</pre>
                 </div>
 
                 <!-- Scenario 2 -->
-                <div class="doc-section" style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 30px;">
+                <div class="doc-section"
+                    style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 30px;">
                     <h3>2. Threaded (Stateful) Conversations</h3>
-                    <p>By providing a custom <code>session_id</code>, DeepRouter handles chat history internally. Subsequent requests using the same <code>session_id</code> will continue the conversation seamlessly.</p>
-                    
+                    <p>By providing a custom <code>session_id</code>, DeepRouter handles chat history internally.
+                        Subsequent requests using the same <code>session_id</code> will continue the conversation
+                        seamlessly.</p>
+
                     <div class="code-block" style="margin-top: 15px;">
                         <div class="code-block-header">
                             <span>BASH / CURL</span>
-                            <button onclick="copyTextToClipboard(document.getElementById('code-curl-session').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            <button
+                                onclick="copyTextToClipboard(document.getElementById('code-curl-session').innerText)"
+                                style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i
+                                    class="fa-regular fa-copy"></i> Copy</button>
                         </div>
                         <pre id="code-curl-session">curl {{ api_base_url }}/chat/completions \
   -H "Content-Type: application/json" \
@@ -1138,7 +1203,9 @@ print(response.choices[0].message.content)</pre>
                     <div class="code-block" style="margin-top: 20px;">
                         <div class="code-block-header">
                             <span>PYTHON (OpenAI SDK)</span>
-                            <button onclick="copyTextToClipboard(document.getElementById('code-py-session').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            <button onclick="copyTextToClipboard(document.getElementById('code-py-session').innerText)"
+                                style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i
+                                    class="fa-regular fa-copy"></i> Copy</button>
                         </div>
                         <pre id="code-py-session">from openai import OpenAI
 
@@ -1159,14 +1226,18 @@ print(response.choices[0].message.content)</pre>
                 </div>
 
                 <!-- Scenario 3 -->
-                <div class="doc-section" style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 30px;">
+                <div class="doc-section"
+                    style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 30px;">
                     <h3>3. Live Streaming Responses</h3>
-                    <p>Specify <code>stream: true</code> to yield completions token-by-token. This delivers responses in Server-Sent Events (SSE) format for immediate UI display.</p>
-                    
+                    <p>Specify <code>stream: true</code> to yield completions token-by-token. This delivers responses in
+                        Server-Sent Events (SSE) format for immediate UI display.</p>
+
                     <div class="code-block" style="margin-top: 15px;">
                         <div class="code-block-header">
                             <span>BASH / CURL</span>
-                            <button onclick="copyTextToClipboard(document.getElementById('code-curl-stream').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            <button onclick="copyTextToClipboard(document.getElementById('code-curl-stream').innerText)"
+                                style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i
+                                    class="fa-regular fa-copy"></i> Copy</button>
                         </div>
                         <pre id="code-curl-stream">curl {{ api_base_url }}/chat/completions \
   -H "Content-Type: application/json" \
@@ -1181,7 +1252,9 @@ print(response.choices[0].message.content)</pre>
                     <div class="code-block" style="margin-top: 20px;">
                         <div class="code-block-header">
                             <span>PYTHON (OpenAI SDK)</span>
-                            <button onclick="copyTextToClipboard(document.getElementById('code-py-stream').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            <button onclick="copyTextToClipboard(document.getElementById('code-py-stream').innerText)"
+                                style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i
+                                    class="fa-regular fa-copy"></i> Copy</button>
                         </div>
                         <pre id="code-py-stream">from openai import OpenAI
 
@@ -1320,7 +1393,7 @@ for chunk in response:
 
         window.addEventListener('DOMContentLoaded', (event) => {
             {% if new_raw_key %}
-                openDetailsModal(null, '{{ new_key_id }}', '{{ new_key_name }}', '{{ new_raw_key }}');
+            openDetailsModal(null, '{{ new_key_id }}', '{{ new_key_name }}', '{{ new_raw_key }}');
             {% endif %}
         });
     </script>
@@ -1351,12 +1424,19 @@ for chunk in response:
                 {% csrf_token %}
                 <input type="hidden" name="action" value="generate">
                 <div class="form-input-box" style="margin-top: 15px;">
-                    <label for="key_name_input" style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted);">Name your key</label>
-                    <input type="text" id="key_name_input" name="name" required placeholder="e.g. Production Frontend Key" style="width: 100%; padding: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+                    <label for="key_name_input"
+                        style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted);">Name
+                        your key</label>
+                    <input type="text" id="key_name_input" name="name" required
+                        placeholder="e.g. Production Frontend Key"
+                        style="width: 100%; padding: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
                 </div>
                 <div class="rename-modal-actions">
-                    <button type="button" class="btn-action" style="background: transparent; border: 1px solid var(--border); color: #fff;" onclick="closeCreateModal()">Cancel</button>
-                    <button type="submit" class="btn-action" style="background: var(--primary); color: #000; font-weight: bold;">Create</button>
+                    <button type="button" class="btn-action"
+                        style="background: transparent; border: 1px solid var(--border); color: #fff;"
+                        onclick="closeCreateModal()">Cancel</button>
+                    <button type="submit" class="btn-action"
+                        style="background: var(--primary); color: #000; font-weight: bold;">Create</button>
                 </div>
             </form>
         </div>
@@ -1376,12 +1456,18 @@ for chunk in response:
                 <input type="hidden" name="action" value="rename">
                 <input type="hidden" id="rename-key-id" name="key_id">
                 <div class="form-input-box" style="margin-top: 15px;">
-                    <label for="rename_key_name" style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted);">Name your key</label>
-                    <input type="text" id="rename_key_name" name="name" required style="width: 100%; padding: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
+                    <label for="rename_key_name"
+                        style="display: block; margin-bottom: 8px; font-size: 0.85rem; color: var(--text-muted);">Name
+                        your key</label>
+                    <input type="text" id="rename_key_name" name="name" required
+                        style="width: 100%; padding: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; color: #fff;">
                 </div>
                 <div class="rename-modal-actions">
-                    <button type="button" class="btn-action" style="background: transparent; border: 1px solid var(--border); color: #fff;" onclick="closeRenameModal()">Cancel</button>
-                    <button type="submit" class="btn-action" style="background: var(--primary); color: #000; font-weight: bold;">Update</button>
+                    <button type="button" class="btn-action"
+                        style="background: transparent; border: 1px solid var(--border); color: #fff;"
+                        onclick="closeRenameModal()">Cancel</button>
+                    <button type="submit" class="btn-action"
+                        style="background: var(--primary); color: #000; font-weight: bold;">Update</button>
                 </div>
             </form>
         </div>
@@ -1397,28 +1483,39 @@ for chunk in response:
                 </button>
             </div>
             <div style="margin-top: 15px;">
-                <label style="display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted);">Name</label>
-                <div id="details-key-name" style="font-weight: 500; font-size: 1.05rem; color: #fff; margin-bottom: 20px;"></div>
-                
-                <label style="display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted);">API Key</label>
-                <div style="position: relative; display: flex; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 20px;">
-                    <span id="details-key-val" style="font-family: monospace; font-size: 0.95rem; color: #fff; word-break: break-all; user-select: all; padding-right: 35px;"></span>
-                    <button class="btn-table-action" onclick="copyDetailsKey()" style="position: absolute; right: 10px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px;" title="Copy to clipboard">
+                <label
+                    style="display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted);">Name</label>
+                <div id="details-key-name"
+                    style="font-weight: 500; font-size: 1.05rem; color: #fff; margin-bottom: 20px;"></div>
+
+                <label style="display: block; margin-bottom: 6px; font-size: 0.85rem; color: var(--text-muted);">API
+                    Key</label>
+                <div
+                    style="position: relative; display: flex; align-items: center; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 20px;">
+                    <span id="details-key-val"
+                        style="font-family: monospace; font-size: 0.95rem; color: #fff; word-break: break-all; user-select: all; padding-right: 35px;"></span>
+                    <button class="btn-table-action" onclick="copyDetailsKey()"
+                        style="position: absolute; right: 10px; background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 6px;"
+                        title="Copy to clipboard">
                         <i class="fa-regular fa-copy"></i>
                     </button>
                 </div>
             </div>
-            
+
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
-                <button type="button" class="btn-action" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: var(--accent-error); font-weight: 500;" onclick="detailsConfirmDelete()">
+                <button type="button" class="btn-action"
+                    style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); color: var(--accent-error); font-weight: 500;"
+                    onclick="detailsConfirmDelete()">
                     <i class="fa-regular fa-trash-can" style="margin-right: 6px;"></i> Delete Key
                 </button>
-                
-                <button type="button" class="btn-action" style="background: var(--primary); color: #000; font-weight: bold;" onclick="copyDetailsKey()">
+
+                <button type="button" class="btn-action"
+                    style="background: var(--primary); color: #000; font-weight: bold;" onclick="copyDetailsKey()">
                     <i class="fa-regular fa-copy" style="margin-right: 6px;"></i> Copy Key
                 </button>
             </div>
         </div>
     </div>
 </body>
+
 </html>
