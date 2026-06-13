@@ -100,16 +100,18 @@ class ChatCompletionsView(APIView):
         parent_id = chat_session.parent_message_id if chat_session else None
 
         if stream:
-            return self._stream_response(api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search)
+            return self._stream_response(api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj)
         else:
-            return self._block_response(api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search)
+            return self._block_response(api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj)
 
-    def _stream_response(self, api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search):
+    def _stream_response(self, api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj):
         import uuid
         import time
+        from a_proxy.models import APIRequestLog
         
         rid = "chatcmpl-" + uuid.uuid4().hex
         created = int(time.time())
+        start_time = time.time()
 
         def event_generator():
             # Role payload
@@ -124,6 +126,7 @@ class ChatCompletionsView(APIView):
             if parent_id is not None:
                 params["parent_message_id"] = parent_id
 
+            accumulated_chunks = []
             try:
                 for chunk in api.chat_completion(**params):
                     ctype = chunk.get("type", "")
@@ -141,6 +144,7 @@ class ChatCompletionsView(APIView):
                     if not text:
                         continue
 
+                    accumulated_chunks.append(text)
                     chunk_data = {
                         "id": rid,
                         "object": "chat.completion.chunk",
@@ -155,6 +159,20 @@ class ChatCompletionsView(APIView):
                     yield f"data: {json.dumps(chunk_data)}\n\n"
 
             except Exception as e:
+                latency = int((time.time() - start_time) * 1000)
+                pt = int(len(prompt.split()) * 1.3)
+                ct = int(len("".join(accumulated_chunks).split()) * 1.3)
+                APIRequestLog.objects.create(
+                    user=user,
+                    api_key=api_key_obj,
+                    endpoint="/v1/chat/completions",
+                    status_code=502,
+                    latency=latency,
+                    model=model,
+                    prompt_tokens=pt,
+                    completion_tokens=ct,
+                    total_tokens=pt + ct
+                )
                 yield f"data: {json.dumps({'error': {'message': str(e), 'type': 'upstream_error'}})}\n\n"
                 return
 
@@ -162,12 +180,30 @@ class ChatCompletionsView(APIView):
             yield f"data: {json.dumps({'id': rid, 'object': 'chat.completion.chunk', 'created': created, 'model': model, 'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}]})}\n\n"
             yield "data: [DONE]\n\n"
 
+            # Log success
+            latency = int((time.time() - start_time) * 1000)
+            pt = int(len(prompt.split()) * 1.3)
+            ct = int(len("".join(accumulated_chunks).split()) * 1.3)
+            APIRequestLog.objects.create(
+                user=user,
+                api_key=api_key_obj,
+                endpoint="/v1/chat/completions",
+                status_code=200,
+                latency=latency,
+                model=model,
+                prompt_tokens=pt,
+                completion_tokens=ct,
+                total_tokens=pt + ct
+            )
+
         return StreamingHttpResponse(event_generator(), content_type="text/event-stream")
 
-    def _block_response(self, api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search):
+    def _block_response(self, api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj):
         import uuid
         import time
+        from a_proxy.models import APIRequestLog
 
+        start_time = time.time()
         params = {
             "chat_session_id": ds_chat_session_id,
             "prompt": prompt,
@@ -191,11 +227,37 @@ class ChatCompletionsView(APIView):
                     if text:
                         parts.append(text)
         except Exception as e:
+            latency = int((time.time() - start_time) * 1000)
+            pt = int(len(prompt.split()) * 1.3)
+            APIRequestLog.objects.create(
+                user=user,
+                api_key=api_key_obj,
+                endpoint="/v1/chat/completions",
+                status_code=502,
+                latency=latency,
+                model=model,
+                prompt_tokens=pt,
+                completion_tokens=0,
+                total_tokens=pt
+            )
             return JsonResponse({"error": {"message": str(e), "type": "upstream_error"}}, status=status.HTTP_502_BAD_GATEWAY)
 
         answer = "".join(parts)
-        pt = len(prompt.split())
-        ct = len(answer.split())
+        pt = int(len(prompt.split()) * 1.3)
+        ct = int(len(answer.split()) * 1.3)
+        latency = int((time.time() - start_time) * 1000)
+
+        APIRequestLog.objects.create(
+            user=user,
+            api_key=api_key_obj,
+            endpoint="/v1/chat/completions",
+            status_code=200,
+            latency=latency,
+            model=model,
+            prompt_tokens=pt,
+            completion_tokens=ct,
+            total_tokens=pt + ct
+        )
 
         return JsonResponse({
             "id": "chatcmpl-" + uuid.uuid4().hex,
@@ -213,3 +275,6 @@ class ChatCompletionsView(APIView):
                 "total_tokens": pt + ct
             }
         })
+
+
+
