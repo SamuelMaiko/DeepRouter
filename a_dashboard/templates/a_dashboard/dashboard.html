@@ -922,7 +922,7 @@
         /* Playground styles */
         .playground-textarea {
             width: 100%;
-            height: 180px;
+            height: auto;
             background: #0b0c1b;
             color: #d1d5db;
             border: 1px solid var(--border);
@@ -930,7 +930,8 @@
             padding: 16px;
             font-family: monospace;
             font-size: 0.85rem;
-            resize: vertical;
+            resize: none;
+            overflow-y: hidden;
             outline: none;
             transition: border-color 0.2s ease;
             margin-bottom: 12px;
@@ -2175,13 +2176,22 @@ console.log(response.choices[0].message.content);`;
             }
         }
 
+        function autoGrowEditor(el) {
+            el.style.height = 'auto';
+            el.style.height = (el.scrollHeight) + 'px';
+        }
+
         // Initialize scroll observer and playground events
         window.addEventListener('DOMContentLoaded', () => {
             const editor = document.getElementById('playground-json-editor');
             if (editor) {
-                editor.addEventListener('input', updatePlaygroundSnippets);
+                editor.addEventListener('input', () => {
+                    updatePlaygroundSnippets();
+                    autoGrowEditor(editor);
+                });
                 // initial render
                 updatePlaygroundSnippets();
+                autoGrowEditor(editor);
             }
 
             // Scroll-spy observer for sticky left navigation
