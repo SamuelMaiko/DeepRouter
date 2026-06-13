@@ -632,19 +632,19 @@
 
             <ul class="menu-list">
                 <li class="menu-item">
-                    <a class="menu-link active" data-target="panel-keys">
+                    <a href="{% url 'dashboard' %}" class="menu-link {% if active_tab == 'keys' %}active{% endif %}">
                         <i class="fa-solid fa-key"></i>
                         <span>API Keys</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a class="menu-link" data-target="panel-usage">
+                    <a href="{% url 'dashboard_usage' %}" class="menu-link {% if active_tab == 'usage' %}active{% endif %}">
                         <i class="fa-solid fa-chart-line"></i>
                         <span>Usage Logs</span>
                     </a>
                 </li>
                 <li class="menu-item">
-                    <a class="menu-link" data-target="panel-docs">
+                    <a href="{% url 'dashboard_docs' %}" class="menu-link {% if active_tab == 'docs' %}active{% endif %}">
                         <i class="fa-solid fa-book-open"></i>
                         <span>Documentation</span>
                     </a>
@@ -673,7 +673,7 @@
         </div>
 
         <!-- TAB: API Keys Panel -->
-        <section id="panel-keys" class="dashboard-tab-panel active">
+        <section id="panel-keys" class="dashboard-tab-panel {% if active_tab == 'keys' %}active{% endif %}">
             <div class="header-panel">
                 <h1>API Management</h1>
                 <button class="btn-action" onclick="togglePopover('gen-key-form')">
@@ -811,7 +811,7 @@
         </section>
 
         <!-- TAB: Usage logs panel -->
-        <section id="panel-usage" class="dashboard-tab-panel">
+        <section id="panel-usage" class="dashboard-tab-panel {% if active_tab == 'usage' %}active{% endif %}">
             <div class="header-panel">
                 <h1>Usage logs & Latency</h1>
             </div>
@@ -880,7 +880,7 @@
         </section>
 
         <!-- TAB: Documentation panel -->
-        <section id="panel-docs" class="dashboard-tab-panel">
+        <section id="panel-docs" class="dashboard-tab-panel {% if active_tab == 'docs' %}active{% endif %}">
             <div class="header-panel">
                 <h1>Developer Integration</h1>
             </div>
@@ -940,23 +940,7 @@ for chunk in response:
 
     <!-- JavaScript code for smooth transitions and copy tasks -->
     <script>
-        // Sidebar tabs switching
-        document.querySelectorAll('.menu-link').forEach(link => {
-            link.addEventListener('click', e => {
-                e.preventDefault();
-                
-                // Toggle active menu class
-                document.querySelectorAll('.menu-link').forEach(item => item.classList.remove('active'));
-                link.classList.add('active');
 
-                // Toggle active panel
-                const targetId = link.getAttribute('data-target');
-                document.querySelectorAll('.dashboard-tab-panel').forEach(panel => {
-                    panel.classList.remove('active');
-                });
-                document.getElementById(targetId).classList.add('active');
-            });
-        });
 
         // Toggle generation form popover
         function togglePopover(elementId) {

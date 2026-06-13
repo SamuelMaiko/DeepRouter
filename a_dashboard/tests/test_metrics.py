@@ -114,3 +114,23 @@ class TestDashboardMetrics:
         assert log.latency >= 0
         assert log.prompt_tokens == 1  # 'Hello' is 1 word, 1 * 1.3 = 1 token
         assert log.completion_tokens == 2  # 'Hello metrics' is 2 words, 2 * 1.3 = 2 tokens
+
+    def test_dashboard_url_routed_tabs(self, client):
+        """Test that different dashboard URL paths load the correct active tab state."""
+        client.login(email='dev_metrics@example.com', password='password123')
+
+        # 1. Main Dashboard -> keys tab
+        response = client.get(reverse('dashboard'))
+        assert response.status_code == 200
+        assert response.context['active_tab'] == 'keys'
+
+        # 2. Usage logs tab
+        response = client.get(reverse('dashboard_usage'))
+        assert response.status_code == 200
+        assert response.context['active_tab'] == 'usage'
+
+        # 3. Documentation tab
+        response = client.get(reverse('dashboard_docs'))
+        assert response.status_code == 200
+        assert response.context['active_tab'] == 'docs'
+

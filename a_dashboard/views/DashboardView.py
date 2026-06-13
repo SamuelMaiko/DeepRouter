@@ -12,6 +12,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['api_keys'] = APIKey.objects.filter(user=self.request.user).order_by('-created_at')
+        context['active_tab'] = self.kwargs.get('tab', 'keys')
         
         logs = APIRequestLog.objects.filter(user=self.request.user)
         total_requests = logs.count()
