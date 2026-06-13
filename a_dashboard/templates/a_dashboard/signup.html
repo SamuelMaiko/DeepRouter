@@ -270,7 +270,7 @@
                 <div class="form-group">
                     <label for="username">USERNAME</label>
                     <div class="input-wrapper">
-                        <input type="text" id="username" name="username" required placeholder="username" autocomplete="username">
+                        <input type="text" id="username" name="username" required placeholder="username" autocomplete="username" value="{{ username|default:'' }}">
                         <i class="fa-regular fa-user"></i>
                     </div>
                 </div>
@@ -278,7 +278,7 @@
                 <div class="form-group">
                     <label for="email">EMAIL ADDRESS</label>
                     <div class="input-wrapper">
-                        <input type="email" id="email" name="email" required placeholder="name@domain.com" autocomplete="email">
+                        <input type="email" id="email" name="email" required placeholder="name@domain.com" autocomplete="email" value="{{ email|default:'' }}">
                         <i class="fa-regular fa-envelope"></i>
                     </div>
                 </div>

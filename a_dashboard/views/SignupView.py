@@ -21,15 +21,15 @@ class SignupView(View):
 
         if not email or not username or not password:
             messages.error(request, 'Please fill in all required fields.')
-            return render(request, 'a_dashboard/signup.html')
+            return render(request, 'a_dashboard/signup.html', {'username': username, 'email': email})
 
         if CustomUser.objects.filter(email=email).exists():
             messages.error(request, 'A user with this email already exists.')
-            return render(request, 'a_dashboard/signup.html')
+            return render(request, 'a_dashboard/signup.html', {'username': username, 'email': email})
 
         if CustomUser.objects.filter(username=username).exists():
             messages.error(request, 'A user with this username already exists.')
-            return render(request, 'a_dashboard/signup.html')
+            return render(request, 'a_dashboard/signup.html', {'username': username, 'email': email})
 
         try:
             user = CustomUser.objects.create_user(
@@ -42,4 +42,4 @@ class SignupView(View):
             return redirect('dashboard')
         except Exception as e:
             messages.error(request, f'Error creating user: {str(e)}')
-            return render(request, 'a_dashboard/signup.html')
+            return render(request, 'a_dashboard/signup.html', {'username': username, 'email': email})
