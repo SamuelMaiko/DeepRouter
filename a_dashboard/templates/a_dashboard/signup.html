@@ -174,6 +174,12 @@
             background: rgba(10, 11, 30, 0.8);
         }
 
+        .input-wrapper input.input-error {
+            border-color: var(--accent-error);
+            box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.25);
+            background: rgba(239, 68, 68, 0.03);
+        }
+
         .input-wrapper input:focus + i {
             color: var(--primary);
         }
@@ -281,7 +287,7 @@
                 <div class="form-group">
                     <label for="username">USERNAME</label>
                     <div class="input-wrapper">
-                        <input type="text" id="username" name="username" required placeholder="username" autocomplete="username" value="{{ username|default:'' }}">
+                        <input type="text" id="username" name="username" required placeholder="username" autocomplete="username" value="{{ username|default:'' }}" class="{% if 'username' in error_fields %}input-error{% endif %}">
                         <i class="fa-regular fa-user"></i>
                     </div>
                 </div>
@@ -289,7 +295,7 @@
                 <div class="form-group">
                     <label for="email">EMAIL ADDRESS</label>
                     <div class="input-wrapper">
-                        <input type="email" id="email" name="email" required placeholder="name@domain.com" autocomplete="email" value="{{ email|default:'' }}">
+                        <input type="email" id="email" name="email" required placeholder="name@domain.com" autocomplete="email" value="{{ email|default:'' }}" class="{% if 'email' in error_fields %}input-error{% endif %}">
                         <i class="fa-regular fa-envelope"></i>
                     </div>
                 </div>
@@ -298,7 +304,7 @@
                     <div class="form-group">
                         <label for="password">PASSWORD</label>
                         <div class="input-wrapper">
-                            <input type="password" id="password" name="password" required minlength="8" placeholder="Min 8 characters" autocomplete="new-password">
+                            <input type="password" id="password" name="password" required minlength="8" placeholder="Min 8 characters" autocomplete="new-password" class="{% if 'password' in error_fields %}input-error{% endif %}">
                             <i class="fa-solid fa-lock"></i>
                             <i class="fa-regular fa-eye toggle-password-btn" onclick="togglePasswordVisibility('password', this)"></i>
                         </div>
@@ -307,7 +313,7 @@
                     <div class="form-group">
                         <label for="confirm_password">CONFIRM PASSWORD</label>
                         <div class="input-wrapper">
-                            <input type="password" id="confirm_password" name="confirm_password" required minlength="8" placeholder="Re-enter password" autocomplete="new-password">
+                            <input type="password" id="confirm_password" name="confirm_password" required minlength="8" placeholder="Re-enter password" autocomplete="new-password" class="{% if 'password' in error_fields %}input-error{% endif %}">
                             <i class="fa-solid fa-lock-open"></i>
                             <i class="fa-regular fa-eye toggle-password-btn" onclick="togglePasswordVisibility('confirm_password', this)"></i>
                         </div>
@@ -340,11 +346,40 @@
             }
         }
 
+        // Clear error style on input change
+        document.querySelectorAll('.input-wrapper input').forEach(input => {
+            input.addEventListener('input', () => {
+                input.classList.remove('input-error');
+            });
+        });
+
         document.querySelector('form').addEventListener('submit', function(e) {
-            const password = document.getElementById('password').value;
-            const confirmPassword = document.getElementById('confirm_password').value;
+            const usernameInput = document.getElementById('username');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const confirmPasswordInput = document.getElementById('confirm_password');
             
-            if (password !== confirmPassword) {
+            let hasError = false;
+            let errorMsg = '';
+            
+            // Check for empty required fields
+            const requiredFields = [usernameInput, emailInput, passwordInput, confirmPasswordInput];
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.classList.add('input-error');
+                    hasError = true;
+                    errorMsg = 'Please fill in all required fields.';
+                }
+            });
+            
+            if (!hasError && passwordInput.value !== confirmPasswordInput.value) {
+                passwordInput.classList.add('input-error');
+                confirmPasswordInput.classList.add('input-error');
+                hasError = true;
+                errorMsg = 'Passwords do not match.';
+            }
+            
+            if (hasError) {
                 e.preventDefault();
                 
                 // Display error message matching django styling
@@ -356,7 +391,7 @@
                     const card = document.querySelector('.card');
                     card.insertBefore(alertEl, card.firstChild);
                 }
-                alertEl.querySelector('.error-msg').innerText = 'Passwords do not match.';
+                alertEl.querySelector('.error-msg').innerText = errorMsg;
                 alertEl.style.animation = 'none';
                 alertEl.offsetHeight; // trigger reflow
                 alertEl.style.animation = 'shake 0.5s ease-in-out';
