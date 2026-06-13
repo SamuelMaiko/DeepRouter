@@ -885,54 +885,217 @@
                 <h1>Developer Integration</h1>
             </div>
 
+            <!-- Dynamic Base URL Banner -->
+            <div class="card-container" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 20px; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); backdrop-filter: blur(10px);">
+                <div style="display: flex; flex-direction: column; gap: 4px;">
+                    <span style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">API BASE URL</span>
+                    <code id="api-base-url-text" style="font-size: 1.15rem; color: var(--primary); font-family: monospace; font-weight: 600;">{{ api_base_url }}</code>
+                </div>
+                <button class="btn-action" style="padding: 10px 18px; font-size: 0.9rem; border-radius: 8px;" onclick="copyTextToClipboard(document.getElementById('api-base-url-text').innerText)">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Copy Base URL</span>
+                </button>
+            </div>
+
             <div class="card-container">
                 <div class="doc-section">
-                    <h3>Endpoint Configuration</h3>
-                    <p>DeepRouter exposes a fully OpenAI-compatible chat completions interface. Replace the standard OpenAI base URL and inject your generated DeepRouter live API key to authenticate.</p>
+                    <h3>OpenAI-Compatible Endpoint Reference</h3>
+                    <p>DeepRouter exposes a fully OpenAI-compatible chat completions interface. You can replace the standard OpenAI base URL and inject your generated DeepRouter live API key to authenticate.</p>
+                    
+                    <div style="margin-top: 20px; overflow-x: auto;">
+                        <table class="keys-table" style="background: transparent;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 120px;">METHOD</th>
+                                    <th>PATH</th>
+                                    <th>HEADERS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span style="background: var(--primary); color: #000; font-weight: bold; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">POST</span></td>
+                                    <td><code>/chat/completions</code></td>
+                                    <td style="font-size: 0.85rem; color: var(--text-muted);">
+                                        <code>Content-Type: application/json</code><br>
+                                        <code>Authorization: Bearer ds-live-YOUR_API_KEY</code>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
-                <div class="doc-section">
-                    <h3>cURL Request</h3>
-                    <div class="code-block">
+                <div class="doc-section" style="margin-top: 30px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+                    <h3>Request Body Schema</h3>
+                    <div style="margin-top: 15px; overflow-x: auto;">
+                        <table class="keys-table" style="background: transparent;">
+                            <thead>
+                                <tr>
+                                    <th>PARAMETER</th>
+                                    <th>TYPE</th>
+                                    <th>REQUIRED</th>
+                                    <th>DESCRIPTION</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><code>model</code></td>
+                                    <td style="color: var(--text-muted);">string</td>
+                                    <td><span style="color: var(--accent-error);">Yes</span></td>
+                                    <td>Specify <code>deepseek-chat</code> or <code>deepseek-reasoner</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>messages</code></td>
+                                    <td style="color: var(--text-muted);">array</td>
+                                    <td><span style="color: var(--accent-error);">Yes</span></td>
+                                    <td>The standard OpenAI message list representing conversation history.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>stream</code></td>
+                                    <td style="color: var(--text-muted);">boolean</td>
+                                    <td>No</td>
+                                    <td>Set to <code>true</code> to enable Server-Sent Events (SSE) token streaming. Defaults to <code>false</code>.</td>
+                                </tr>
+                                <tr>
+                                    <td><code>session_id</code></td>
+                                    <td style="color: var(--text-muted);">string</td>
+                                    <td>No</td>
+                                    <td>Provide a unique identifier (e.g. uuid) to trigger thread history context. Continuing with the same <code>session_id</code> maintains conversation history automatically.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Scenario 1 -->
+                <div class="doc-section" style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 30px;">
+                    <h3>1. Non-Contextual (Unpersisted) Requests</h3>
+                    <p>Ideal for one-off completions or simple tasks where you manage the conversation context manually.</p>
+                    
+                    <div class="code-block" style="margin-top: 15px;">
                         <div class="code-block-header">
                             <span>BASH / CURL</span>
-                            <button onclick="copyTextToClipboard(document.getElementById('code-curl').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            <button onclick="copyTextToClipboard(document.getElementById('code-curl-non-context').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
                         </div>
-                        <pre id="code-curl">curl http://127.0.0.1:8000/api/v1/chat/completions \
+                        <pre id="code-curl-non-context">curl {{ api_base_url }}/chat/completions \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer ds-live-YOUR_API_KEY" \
   -d '{
     "model": "deepseek-chat",
-    "messages": [{"role": "user", "content": "Hello!"}],
-    "stream": true
+    "messages": [{"role": "user", "content": "Explain quantum physics in one sentence."}],
+    "stream": false
   }'</pre>
                     </div>
-                </div>
 
-                <div class="doc-section">
-                    <h3>Python Integration (OpenAI SDK)</h3>
-                    <div class="code-block">
+                    <div class="code-block" style="margin-top: 20px;">
                         <div class="code-block-header">
-                            <span>PYTHON</span>
-                            <button onclick="copyTextToClipboard(document.getElementById('code-py').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                            <span>PYTHON (OpenAI SDK)</span>
+                            <button onclick="copyTextToClipboard(document.getElementById('code-py-non-context').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
                         </div>
-                        <pre id="code-py">from openai import OpenAI
+                        <pre id="code-py-non-context">from openai import OpenAI
 
 client = OpenAI(
     api_key="ds-live-YOUR_API_KEY",
-    base_url="http://127.0.0.1:8000/api/v1"
+    base_url="{{ api_base_url }}"
 )
 
 response = client.chat.completions.create(
     model="deepseek-chat",
-    messages=[{"role": "user", "content": "Explain quantum physics."}],
+    messages=[{"role": "user", "content": "Explain quantum physics in one sentence."}],
+    stream=False
+)
+print(response.choices[0].message.content)</pre>
+                    </div>
+                </div>
+
+                <!-- Scenario 2 -->
+                <div class="doc-section" style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 30px;">
+                    <h3>2. Threaded (Stateful) Conversations</h3>
+                    <p>By providing a custom <code>session_id</code>, DeepRouter handles chat history internally. Subsequent requests using the same <code>session_id</code> will continue the conversation seamlessly.</p>
+                    
+                    <div class="code-block" style="margin-top: 15px;">
+                        <div class="code-block-header">
+                            <span>BASH / CURL</span>
+                            <button onclick="copyTextToClipboard(document.getElementById('code-curl-session').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+                        <pre id="code-curl-session">curl {{ api_base_url }}/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ds-live-YOUR_API_KEY" \
+  -d '{
+    "model": "deepseek-chat",
+    "session_id": "user-session-123456",
+    "messages": [{"role": "user", "content": "My favorite color is Blue."}],
+    "stream": false
+  }'</pre>
+                    </div>
+
+                    <div class="code-block" style="margin-top: 20px;">
+                        <div class="code-block-header">
+                            <span>PYTHON (OpenAI SDK)</span>
+                            <button onclick="copyTextToClipboard(document.getElementById('code-py-session').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+                        <pre id="code-py-session">from openai import OpenAI
+
+client = OpenAI(
+    api_key="ds-live-YOUR_API_KEY",
+    base_url="{{ api_base_url }}"
+)
+
+# DeepRouter captures the session_id to maintain history
+response = client.chat.completions.create(
+    model="deepseek-chat",
+    messages=[{"role": "user", "content": "What is my favorite color?"}],
+    extra_body={"session_id": "user-session-123456"},
+    stream=False
+)
+print(response.choices[0].message.content)</pre>
+                    </div>
+                </div>
+
+                <!-- Scenario 3 -->
+                <div class="doc-section" style="margin-top: 40px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 30px;">
+                    <h3>3. Live Streaming Responses</h3>
+                    <p>Specify <code>stream: true</code> to yield completions token-by-token. This delivers responses in Server-Sent Events (SSE) format for immediate UI display.</p>
+                    
+                    <div class="code-block" style="margin-top: 15px;">
+                        <div class="code-block-header">
+                            <span>BASH / CURL</span>
+                            <button onclick="copyTextToClipboard(document.getElementById('code-curl-stream').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+                        <pre id="code-curl-stream">curl {{ api_base_url }}/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ds-live-YOUR_API_KEY" \
+  -d '{
+    "model": "deepseek-chat",
+    "messages": [{"role": "user", "content": "Write a short poem about coding."}],
+    "stream": true
+  }'</pre>
+                    </div>
+
+                    <div class="code-block" style="margin-top: 20px;">
+                        <div class="code-block-header">
+                            <span>PYTHON (OpenAI SDK)</span>
+                            <button onclick="copyTextToClipboard(document.getElementById('code-py-stream').innerText)" style="background:transparent; border:none; color: var(--primary); cursor:pointer;"><i class="fa-regular fa-copy"></i> Copy</button>
+                        </div>
+                        <pre id="code-py-stream">from openai import OpenAI
+
+client = OpenAI(
+    api_key="ds-live-YOUR_API_KEY",
+    base_url="{{ api_base_url }}"
+)
+
+response = client.chat.completions.create(
+    model="deepseek-chat",
+    messages=[{"role": "user", "content": "Write a short poem about coding."}],
     stream=True
 )
 
 for chunk in response:
-    print(chunk.choices[0].delta.content or "", end="")</pre>
+    content = chunk.choices[0].delta.content or ""
+    print(content, end="", flush=True)</pre>
                     </div>
                 </div>
+
             </div>
         </section>
 

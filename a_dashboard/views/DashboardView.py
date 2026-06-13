@@ -61,6 +61,10 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             })
             
         context['request_distribution'] = request_distribution
+
+        scheme = self.request.scheme
+        host = self.request.get_host()
+        context['api_base_url'] = f"{scheme}://{host}/api/v1"
         return context
 
     def post(self, request, *args, **kwargs):

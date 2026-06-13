@@ -123,14 +123,19 @@ class TestDashboardMetrics:
         response = client.get(reverse('dashboard'))
         assert response.status_code == 200
         assert response.context['active_tab'] == 'keys'
+        assert 'api_base_url' in response.context
+        assert response.context['api_base_url'].endswith('/api/v1')
 
         # 2. Usage logs tab
         response = client.get(reverse('dashboard_usage'))
         assert response.status_code == 200
         assert response.context['active_tab'] == 'usage'
+        assert response.context['api_base_url'].endswith('/api/v1')
 
         # 3. Documentation tab
         response = client.get(reverse('dashboard_docs'))
         assert response.status_code == 200
         assert response.context['active_tab'] == 'docs'
+        assert response.context['api_base_url'].endswith('/api/v1')
+
 
