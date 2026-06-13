@@ -1,6 +1,6 @@
 # DeepRouter
 
-> A Django-based proxy router and developer dashboard for DeepSeek with session-threaded history support, request metrics tracking, and an OpenAI-compatible interface.
+> A Django-based proxy router for DeepSeek with API keys dashboard and OpenAI-compatible interface. Create an account or setup locally to use.
 
 ## Features
 
