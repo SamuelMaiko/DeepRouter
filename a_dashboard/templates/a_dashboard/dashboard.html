@@ -877,27 +877,30 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr>
-                                <td style="color: var(--text-muted);">Just now</td>
-                                <td>/v1/chat/completions</td>
-                                <td><span class="status-badge status-active"><i class="fa-solid fa-circle-check"></i> 200 OK</span></td>
-                                <td>380ms</td>
-                                <td>deepseek-chat</td>
-                            </tr>
-                            <tr>
-                                <td style="color: var(--text-muted);">2 min ago</td>
-                                <td>/v1/chat/completions</td>
-                                <td><span class="status-badge status-active"><i class="fa-solid fa-circle-check"></i> 200 OK</span></td>
-                                <td>410ms</td>
-                                <td>deepseek-reasoner</td>
-                            </tr>
-                            <tr>
-                                <td style="color: var(--text-muted);">8 min ago</td>
-                                <td>/v1/chat/completions</td>
-                                <td><span class="status-badge status-active"><i class="fa-solid fa-circle-check"></i> 200 OK</span></td>
-                                <td>430ms</td>
-                                <td>deepseek-chat</td>
-                            </tr>
+                            {% if request_logs %}
+                                {% for log in request_logs %}
+                                    <tr>
+                                        <td style="color: var(--text-muted);">{{ log.timestamp|date:"Y-m-d H:i:s" }}</td>
+                                        <td>{{ log.endpoint }}</td>
+                                        <td>
+                                            {% if log.status_code < 400 %}
+                                                <span class="status-badge status-active"><i class="fa-solid fa-circle-check"></i> {{ log.status_code }} OK</span>
+                                            {% else %}
+                                                <span class="status-badge status-inactive"><i class="fa-solid fa-circle-xmark"></i> {{ log.status_code }} ERROR</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ log.latency }}ms</td>
+                                        <td>{{ log.model }}</td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 40px 0;">
+                                        <i class="fa-solid fa-chart-line" style="font-size: 2.5rem; margin-bottom: 15px; display: block; opacity: 0.5;"></i>
+                                        No request logs recorded yet. Send requests using an API Key.
+                                    </td>
+                                </tr>
+                            {% endif %}
                         </tbody>
                     </table>
                 </div>
