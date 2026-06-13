@@ -1,129 +1,92 @@
-# DeepSeek Free API
+# DeepRouter
 
-> A Python proxy for DeepSeek with Cloudflare bypass and OpenAI-compatible interface — no paid API key required.
-
-![Python](https://img.shields.io/badge/Python-3.x-blue?style=flat-square)
-![OpenAI Compatible](https://img.shields.io/badge/OpenAI-Compatible-green?style=flat-square)
-![Cloudflare Bypass](https://img.shields.io/badge/Cloudflare-Bypass-purple?style=flat-square)
-![Free API](https://img.shields.io/badge/API-Free-orange?style=flat-square)
-
----
+> A Django-based proxy router and developer dashboard for DeepSeek with session-threaded history support, request metrics tracking, and an OpenAI-compatible interface.
 
 ## Features
 
-- Full DeepSeek API implementation
-- Cloudflare protection bypass
-- Proof of Work (PoW) challenge solving
-- OpenAI-compatible proxy server
-- Interactive CLI chat client
-- Cookie management system
-- Streaming and non-streaming responses
-- Threaded conversation support
+- **OpenAI-Compatible Interface**: Fully drop-in compatible with standard OpenAI SDKs (Python, Node.js, and cURL).
+- **Unified Developer Dashboard**:
+  - Secure API key generation, status toggling, and deletion.
+  - Real-time request volume analytics powered by ApexCharts.
+  - Clean API Request Logging (tracks latency, endpoints, status codes, and estimated tokens).
+- **Interactive Docs & Playground**:
+  - Live JSON Request Body playground.
+  - Real-time client code snippet updates (Python, Node.js, and cURL) as you edit parameters.
+  - Prism.js syntax highlighting for all blocks.
+- **Session Threading**: Maintains conversation context automatically across stateless API calls when a `session_id` is supplied.
+- **Models Support**: Fully supports `deepseek-chat` and `deepseek-reasoner` (R1) with token-by-token streaming, reasoning processes, and web search configurations.
 
 ---
 
-## Installation
+## Installation & Setup
 
-### 1. Clone the repository
-
+### 1. Clone the Repository
 ```bash
 git clone https://github.com/izaart95-jpg/DeepRouter.git
 cd DeepRouter
 ```
 
-### 2. Install dependencies
-
+### 2. Set Up Virtual Environment & Dependencies
 ```bash
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
 pip install -r requirements.txt
-# or, to ensure latest versions:
-pip install --upgrade -r requirements.txt
 ```
 
-### 3. Obtain your DeepSeek token
-
-1. Navigate to [chat.deepseek.com](https://chat.deepseek.com) and sign in
-2. Open browser DevTools (F12) and go to the Console tab
-3. Run the following snippet:
-
-```js
-JSON.parse(localStorage.getItem("userToken")).value
-```
-
-### 4. Configure environment
-
+### 3. Configure Environment Variables
+Create a `.env` file by copying the example template:
 ```bash
 cp .env.example .env
 ```
+Edit `.env` to configure your `PROXY_API_KEY` and `SECRET_KEY`.
 
-Edit `.env` with your token, or export it directly:
-
+### 4. Database Setup & Server Execution
+Apply migrations to set up the SQLite database schemas for keys and request logs:
 ```bash
-# Linux / macOS
-export DEEPSEEK_TOKEN=your_token_here
-
-# Windows (PowerShell)
-$env:DEEPSEEK_TOKEN="your_token_here"
+python manage.py migrate
+python manage.py runserver
 ```
+The server will start at `http://127.0.0.1:8000/`.
 
----
+### 5. Create Superuser & Configure DeepSeek Token
+To routing requests successfully, you must configure a valid DeepSeek account token:
 
-## Running
-
-### OpenAI-compatible proxy server
-
-```bash
-python proxy.py
-```
+1. **Create a Django Superuser**:
+   ```bash
+   python manage.py createsuperuser
+   ```
+2. **Access the Django Admin**:
+   Navigate to `http://127.0.0.1:8000/admin/` and log in with the superuser credentials.
+3. **Obtain your DeepSeek Token**:
+   - Go to [chat.deepseek.com](https://chat.deepseek.com) and log in.
+   - Open browser DevTools (`F12` or right-click -> `Inspect`), then select the **Console** tab.
+   - Run the following code snippet and copy the returned string value:
+     ```js
+     JSON.parse(localStorage.getItem("userToken")).value
+     ```
+4. **Register the Token**:
+   - In the Django Admin, go to **Deep seek tokens** -> **Add deep seek token**.
+   - Paste the copied token value into the form field, ensure **Is active** is checked, and click **Save**.
 
 ---
 
 ## API Reference
 
-The proxy runs at `http://localhost:3000`. All endpoints require the bearer token configured via `PROXY_API_KEY` (default is `Waguri-san`).
+The router endpoints are accessible at `http://127.0.0.1:8000/api/v1`.
 
-### `POST /v1/chat/completions` — Chat completions (OpenAI format)
+### `POST /api/v1/chat/completions`
 
-Supports `deepseek-chat` and `deepseek-reasoner` models, with optional thinking, web search, and persistent session threading.
+**Headers:**
+- `Content-Type: application/json`
+- `Authorization: Bearer ds-live-YOUR_API_KEY` (Generate this from your dashboard keys tab)
 
-**Request Body Parameters:**
-- `model` (string): `deepseek-chat` or `deepseek-reasoner`.
-- `messages` (array): The array of message objects.
-- `thinking` (boolean): Whether to enable DeepThink (for reasoning).
-- `search` (boolean): Whether to enable web search.
-- `stream` (boolean): Toggle response streaming.
-- `session_id` (string, optional): A unique identifier (e.g. user ID or UUID). If passed, the proxy will persist the conversation history in the PostgreSQL database and preserve the context thread across requests.
-
-**Example Request with `session_id`:**
-
-```bash
-curl -X POST http://localhost:3000/v1/chat/completions \
-  -H "Authorization: Bearer Waguri-san" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "deepseek-chat",
-    "session_id": "user-session-123",
-    "messages": [{"role": "user", "content": "My name is John"}],
-    "thinking": false,
-    "search": false,
-    "stream": false
-  }'
-```
-
-**Follow-up Request (continues conversation context):**
-
-```bash
-curl -X POST http://localhost:3000/v1/chat/completions \
-  -H "Authorization: Bearer Waguri-san" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "deepseek-chat",
-    "session_id": "user-session-123",
-    "messages": [{"role": "user", "content": "What is my name?"}],
-    "thinking": false,
-    "search": false,
-    "stream": false
-  }'
-```
+**Request Parameters:**
+- `model` (string, required): `deepseek-chat` or `deepseek-reasoner`.
+- `messages` (array, required): Array of message objects (role & content).
+- `stream` (boolean, optional): Set to `true` to enable SSE streaming.
+- `session_id` (string, optional): A unique session ID to enable stateful conversation history tracking.
+- `thinking` (boolean, optional): Toggle model reasoning processes where supported.
+- `search` (boolean, optional): Toggle web search integration.
 
 ---
 
