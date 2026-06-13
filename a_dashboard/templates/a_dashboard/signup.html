@@ -145,12 +145,23 @@
             transition: color 0.3s ease;
         }
 
+        .input-wrapper .toggle-password-btn {
+            left: auto;
+            right: 16px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .input-wrapper .toggle-password-btn:hover {
+            color: var(--primary);
+        }
+
         .input-wrapper input {
             width: 100%;
             background: rgba(10, 11, 30, 0.6);
             border: 1px solid var(--card-border);
             border-radius: 12px;
-            padding: 14px 16px 14px 48px;
+            padding: 14px 48px 14px 48px;
             color: #fff;
             font-size: 1rem;
             outline: none;
@@ -289,6 +300,7 @@
                         <div class="input-wrapper">
                             <input type="password" id="password" name="password" required minlength="8" placeholder="Min 8 characters" autocomplete="new-password">
                             <i class="fa-solid fa-lock"></i>
+                            <i class="fa-regular fa-eye toggle-password-btn" onclick="togglePasswordVisibility('password', this)"></i>
                         </div>
                     </div>
 
@@ -297,6 +309,7 @@
                         <div class="input-wrapper">
                             <input type="password" id="confirm_password" name="confirm_password" required minlength="8" placeholder="Re-enter password" autocomplete="new-password">
                             <i class="fa-solid fa-lock-open"></i>
+                            <i class="fa-regular fa-eye toggle-password-btn" onclick="togglePasswordVisibility('confirm_password', this)"></i>
                         </div>
                     </div>
                 </div>
@@ -314,6 +327,19 @@
     </div>
 
     <script>
+        function togglePasswordVisibility(fieldId, iconEl) {
+            const field = document.getElementById(fieldId);
+            if (field.type === 'password') {
+                field.type = 'text';
+                iconEl.classList.remove('fa-eye');
+                iconEl.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                iconEl.classList.remove('fa-eye-slash');
+                iconEl.classList.add('fa-eye');
+            }
+        }
+
         document.querySelector('form').addEventListener('submit', function(e) {
             const password = document.getElementById('password').value;
             const confirmPassword = document.getElementById('confirm_password').value;

@@ -140,12 +140,23 @@
             transition: color 0.3s ease;
         }
 
+        .input-wrapper .toggle-password-btn {
+            left: auto;
+            right: 16px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .input-wrapper .toggle-password-btn:hover {
+            color: var(--primary);
+        }
+
         .input-wrapper input {
             width: 100%;
             background: rgba(10, 11, 30, 0.6);
             border: 1px solid var(--card-border);
             border-radius: 12px;
-            padding: 14px 16px 14px 48px;
+            padding: 14px 48px 14px 48px;
             color: #fff;
             font-size: 1rem;
             outline: none;
@@ -298,6 +309,7 @@
                     <div class="input-wrapper">
                         <input type="password" id="password" name="password" required placeholder="••••••••" autocomplete="current-password">
                         <i class="fa-solid fa-lock"></i>
+                        <i class="fa-regular fa-eye toggle-password-btn" onclick="togglePasswordVisibility('password', this)"></i>
                     </div>
                 </div>
 
@@ -312,5 +324,20 @@
             </div>
         </div>
     </div>
+
+    <script>
+        function togglePasswordVisibility(fieldId, iconEl) {
+            const field = document.getElementById(fieldId);
+            if (field.type === 'password') {
+                field.type = 'text';
+                iconEl.classList.remove('fa-eye');
+                iconEl.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                iconEl.classList.remove('fa-eye-slash');
+                iconEl.classList.add('fa-eye');
+            }
+        }
+    </script>
 </body>
 </html>
