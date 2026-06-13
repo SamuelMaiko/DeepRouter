@@ -738,6 +738,7 @@
             margin-bottom: 48px;
             padding-bottom: 32px;
             border-bottom: 1px solid var(--border);
+            scroll-margin-top: 100px;
         }
 
         .doc-section:last-child {
@@ -1091,9 +1092,6 @@
                                 style="font-size: 0.8rem; padding: 6px 10px; border-radius: 6px; display: flex; align-items: center; gap: 8px;"><i
                                     class="fa-solid fa-triangle-exclamation" style="width: 14px;"></i> Error Codes</a>
                         </li>
-                        <li><a href="#models" class="docs-sidebar-link"
-                                style="font-size: 0.8rem; padding: 6px 10px; border-radius: 6px; display: flex; align-items: center; gap: 8px;"><i
-                                    class="fa-solid fa-microchip" style="width: 14px;"></i> Models Reference</a></li>
                     </ul>
                     {% endif %}
                 </li>
@@ -1872,42 +1870,6 @@ data: [DONE]</code></pre>
                                 </tr>
                             </tbody>
                         </table>
-                    </div>
-                </div>
-
-                <!-- Section: Models Reference -->
-                <div id="models" class="doc-section">
-                    <h3>Supported Models</h3>
-                    <p>DeepRouter targets DeepSeek inference directly, automatically adapting load balancing and stream
-                        configurations.</p>
-
-                    <div class="models-grid">
-                        <div class="model-card">
-                            <h4>deepseek-chat</h4>
-                            <p>Optimized for general purpose dialogue, programming, code generation, and rapid response
-                                cycles.</p>
-                            <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto;">
-                                <span
-                                    style="font-size:0.65rem; background:rgba(0,242,254,0.1); color:var(--primary); padding:2px 6px; border-radius:4px;">Stream
-                                    Support</span>
-                                <span
-                                    style="font-size:0.65rem; background:rgba(255,255,255,0.05); color:var(--text-muted); padding:2px 6px; border-radius:4px;">Low
-                                    Latency</span>
-                            </div>
-                        </div>
-                        <div class="model-card">
-                            <h4>deepseek-reasoner</h4>
-                            <p>DeepSeek-R1 math, logic, coding, and reasoning engine yielding high-quality multi-step
-                                chain-of-thought outputs.</p>
-                            <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto;">
-                                <span
-                                    style="font-size:0.65rem; background:rgba(0,242,254,0.1); color:var(--primary); padding:2px 6px; border-radius:4px;">Stream
-                                    Support</span>
-                                <span
-                                    style="font-size:0.65rem; background:rgba(127,0,255,0.15); color:#c084fc; padding:2px 6px; border-radius:4px;">Reasoning
-                                    Tokens</span>
-                            </div>
-                        </div>
                     </div>
                 </div>
 
