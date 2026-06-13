@@ -60,9 +60,34 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
-DATABASES = {
-    'default': env.db('DATABASE_URL', default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")
-}
+DB_ENGINE = env('DB_ENGINE', default='')
+
+if DB_ENGINE:
+    DATABASES = {
+        'default': {
+            'ENGINE': DB_ENGINE,
+            'NAME': env('DB_NAME', default=''),
+            'USER': env('DB_USER', default=''),
+            'PASSWORD': env('DB_PASSWORD', default=''),
+            'HOST': env('DB_HOST', default=''),
+            'PORT': env('DB_PORT', default=''),
+        }
+    }
+    # Configure connection options (e.g. SSL settings for postgres)
+    db_options = {}
+    db_sslmode = env('DB_SSLMODE', default='')
+    db_channel_binding = env('DB_CHANNEL_BINDING', default='')
+    if db_sslmode:
+        db_options['sslmode'] = db_sslmode
+    if db_channel_binding:
+        db_options['channel_binding'] = db_channel_binding
+    if db_options:
+        DATABASES['default']['OPTIONS'] = db_options
+else:
+    DATABASES = {
+        'default': env.db('DATABASE_URL', default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}")
+    }
+
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},

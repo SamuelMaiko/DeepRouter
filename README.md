@@ -38,10 +38,23 @@ Create a `.env` file by copying the example template:
 ```bash
 cp .env.example .env
 ```
-Edit `.env` to configure your `PROXY_API_KEY` and `SECRET_KEY`.
+Edit `.env` to configure your `PROXY_API_KEY`, `SECRET_KEY`, and database settings.
+
+**For PostgreSQL / MySQL / other external databases**, configure the split DB variables:
+```env
+DB_ENGINE=django.db.backends.postgresql  # or django.db.backends.mysql
+DB_NAME=your_db_name
+DB_USER=your_db_user
+DB_PASSWORD=your_db_password
+DB_HOST=your_db_host
+DB_PORT=5432
+# PostgreSQL SSL settings (optional)
+DB_SSLMODE=require
+```
+*If these variables are omitted, DeepRouter will automatically fallback to SQLite.*
 
 ### 4. Database Setup & Server Execution
-Apply migrations to set up the SQLite database schemas for keys and request logs:
+Apply migrations to set up database schemas for keys and request logs:
 ```bash
 python manage.py migrate
 python manage.py runserver
