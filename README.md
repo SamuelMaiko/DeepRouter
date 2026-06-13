@@ -92,4 +92,4 @@ The router endpoints are accessible at `http://127.0.0.1:8000/api/v1`.
 
 ## Acknowledgements
 
-- [github.com/xtekky/deepseek4free](https://github.com/xtekky/deepseek4free)
+- [github.com/izaart95-jpg/DeepseekFreeAPI](https://github.com/izaart95-jpg/DeepseekFreeAPI)
