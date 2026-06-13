@@ -31,6 +31,35 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             'average_latency': average_latency,
         }
         context['request_logs'] = logs.order_by('-timestamp')[:50]
+
+        # Calculate 24-hour request distribution (8 intervals of 3 hours)
+        from django.utils import timezone
+        from datetime import timedelta
+        
+        now = timezone.now()
+        intervals = []
+        counts = []
+        
+        for i in range(8):
+            start = now - timedelta(hours=24 - (i * 3))
+            end = start + timedelta(hours=3)
+            count = logs.filter(timestamp__gte=start, timestamp__lt=end).count()
+            counts.append(count)
+            intervals.append({
+                "label": end.strftime("%H:%M"),
+                "count": count
+            })
+            
+        max_count = max(counts) if counts else 0
+        request_distribution = []
+        for item in intervals:
+            height = int((item["count"] / max_count) * 100) if max_count > 0 else 0
+            request_distribution.append({
+                "label": item["label"],
+                "height": height
+            })
+            
+        context['request_distribution'] = request_distribution
         return context
 
     def post(self, request, *args, **kwargs):

@@ -71,6 +71,12 @@ class TestDashboardMetrics:
         assert len(logs) == 2
         assert logs[0].model == 'deepseek-reasoner'  # ordered by -timestamp
 
+        # Verify request distribution counts
+        dist = response.context['request_distribution']
+        assert len(dist) == 8
+        # Make sure at least one bar has 100% height since we created logs
+        assert any(bar['height'] == 100 for bar in dist)
+
     @patch('a_proxy.views.ChatCompletionsView.DeepSeekAPI')
     def test_completions_logging_blocking(self, mock_api_class, client):
         """Test that a blocking completions call successfully logs to APIRequestLog."""

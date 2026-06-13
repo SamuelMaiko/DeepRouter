@@ -816,47 +816,19 @@
                 <h1>Usage logs & Latency</h1>
             </div>
 
-            <div class="chart-grid" style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+            <div class="chart-grid" style="display: grid; grid-template-columns: 1fr; gap: 20px;">
                 <div class="chart-box">
                     <div class="chart-header">
-                        <h4>Request Distribution (Past 24 Hours)</h4>
-                        <span style="font-size: 0.8rem; color: var(--text-muted);">Requests/Hour</span>
+                        <h4>Request Volume (Past 24 Hours)</h4>
+                        <span style="font-size: 0.8rem; color: var(--text-muted);">Requests / 3 Hours</span>
                     </div>
                     <div class="mock-bar-chart">
-                        <div class="bar-wrapper"><div class="chart-bar" style="height: 25%;"></div><div class="chart-label">08:00</div></div>
-                        <div class="bar-wrapper"><div class="chart-bar" style="height: 45%;"></div><div class="chart-label">10:00</div></div>
-                        <div class="bar-wrapper"><div class="chart-bar" style="height: 80%;"></div><div class="chart-label">12:00</div></div>
-                        <div class="bar-wrapper"><div class="chart-bar" style="height: 60%;"></div><div class="chart-label">14:00</div></div>
-                        <div class="bar-wrapper"><div class="chart-bar" style="height: 95%;"></div><div class="chart-label">16:00</div></div>
-                        <div class="bar-wrapper"><div class="chart-bar" style="height: 70%;"></div><div class="chart-label">18:00</div></div>
-                        <div class="bar-wrapper"><div class="chart-bar" style="height: 40%;"></div><div class="chart-label">20:00</div></div>
-                        <div class="bar-wrapper"><div class="chart-bar" style="height: 15%;"></div><div class="chart-label">22:00</div></div>
-                    </div>
-                </div>
-
-                <div class="chart-box">
-                    <div class="chart-header">
-                        <h4>Token Load</h4>
-                    </div>
-                    <div style="display: flex; flex-direction: column; gap: 16px; justify-content: center; height: 150px;">
-                        <div>
-                            <div style="display:flex; justify-content:space-between; font-size: 0.85rem; margin-bottom: 6px;">
-                                <span>Token Pool Usage</span>
-                                <span>78%</span>
+                        {% for bar in request_distribution %}
+                            <div class="bar-wrapper">
+                                <div class="chart-bar" style="height: {{ bar.height }}%;" title="{{ bar.label }}"></div>
+                                <div class="chart-label">{{ bar.label }}</div>
                             </div>
-                            <div style="height: 8px; border-radius: 4px; background: rgba(255,255,255,0.05); overflow:hidden;">
-                                <div style="width: 78%; height:100%; background: linear-gradient(90deg, var(--primary), var(--secondary));"></div>
-                            </div>
-                        </div>
-                        <div>
-                            <div style="display:flex; justify-content:space-between; font-size: 0.85rem; margin-bottom: 6px;">
-                                <span>Available Seed Tokens</span>
-                                <span>12 / 15</span>
-                            </div>
-                            <div style="height: 8px; border-radius: 4px; background: rgba(255,255,255,0.05); overflow:hidden;">
-                                <div style="width: 80%; height:100%; background: var(--accent-success);"></div>
-                            </div>
-                        </div>
+                        {% endfor %}
                     </div>
                 </div>
             </div>
