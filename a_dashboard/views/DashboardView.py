@@ -2,7 +2,8 @@ from django.shortcuts import render, redirect
 from django.views.generic import TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
-from a_proxy.models import APIKey
+from django.db.models import Avg
+from a_proxy.models import APIKey, APIRequestLog
 
 class DashboardView(LoginRequiredMixin, TemplateView):
     template_name = 'a_dashboard/dashboard.html'
@@ -11,11 +12,25 @@ class DashboardView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['api_keys'] = APIKey.objects.filter(user=self.request.user).order_by('-created_at')
+        
+        logs = APIRequestLog.objects.filter(user=self.request.user)
+        total_requests = logs.count()
+        
+        if total_requests > 0:
+            success_count = logs.filter(status_code__lt=400).count()
+            success_rate = f"{(success_count / total_requests) * 100:.1f}%"
+            avg_lat = logs.aggregate(Avg('latency'))['latency__avg']
+            average_latency = f"{int(avg_lat)}ms" if avg_lat is not None else "0ms"
+        else:
+            success_rate = "100%"
+            average_latency = "0ms"
+            
         context['stats'] = {
-            'total_requests': 1542,
-            'success_rate': '99.4%',
-            'average_latency': '420ms',
+            'total_requests': total_requests,
+            'success_rate': success_rate,
+            'average_latency': average_latency,
         }
+        context['request_logs'] = logs.order_by('-timestamp')[:50]
         return context
 
     def post(self, request, *args, **kwargs):
