@@ -424,6 +424,15 @@
                             indicator.classList.add('fa-circle-check', 'success');
                             input.classList.remove('input-error');
                             fieldValidity[fieldId] = true;
+                            
+                            // Dismiss error alert if it belongs to this field
+                            const alertEl = document.querySelector('.alert-error');
+                            if (alertEl) {
+                                const errorMsg = alertEl.querySelector('.error-msg, span').innerText.toLowerCase();
+                                if (errorMsg.includes(fieldId)) {
+                                    alertEl.remove();
+                                }
+                            }
                         } else {
                             indicator.classList.add('fa-circle-xmark', 'error');
                             input.classList.add('input-error');
