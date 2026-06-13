@@ -82,6 +82,9 @@ class DashboardView(LoginRequiredMixin, TemplateView):
             })
             
         context['request_distribution'] = request_distribution
+        # Also expose flat lists for ApexCharts
+        context['chart_labels'] = [item["label"] for item in intervals]
+        context['chart_counts'] = [item["count"] for item in intervals]
 
         scheme = self.request.scheme
         host = self.request.get_host()

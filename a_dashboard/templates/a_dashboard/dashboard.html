@@ -725,38 +725,6 @@
             font-weight: 600;
         }
 
-        .mock-bar-chart {
-            display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            height: 150px;
-            padding-top: 20px;
-        }
-
-        .bar-wrapper {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            flex-grow: 1;
-            height: 100%;
-            justify-content: flex-end;
-        }
-
-        .chart-bar {
-            width: 70%;
-            max-width: 35px;
-            background: linear-gradient(to top, var(--secondary), var(--primary));
-            border-radius: 6px 6px 0 0;
-            transition: height 1s ease;
-            box-shadow: 0 0 10px rgba(0, 242, 254, 0.15);
-        }
-
-        .chart-label {
-            margin-top: 8px;
-            font-size: 0.75rem;
-            color: var(--text-muted);
-        }
-
         /* Animations */
         @keyframes fadeIn {
             from {
@@ -782,6 +750,8 @@
             }
         }
     </style>
+    <!-- ApexCharts -->
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 </head>
 
 <body>
@@ -977,14 +947,7 @@
                         <h4>Request Volume (Past 24 Hours)</h4>
                         <span style="font-size: 0.8rem; color: var(--text-muted);">Requests / 3 Hours</span>
                     </div>
-                    <div class="mock-bar-chart">
-                        {% for bar in request_distribution %}
-                        <div class="bar-wrapper">
-                            <div class="chart-bar" style="height: {{ bar.height }}%;" title="{{ bar.label }}"></div>
-                            <div class="chart-label">{{ bar.label }}</div>
-                        </div>
-                        {% endfor %}
-                    </div>
+                    <div id="request-volume-chart"></div>
                 </div>
             </div>
 
@@ -1431,6 +1394,70 @@ for chunk in response:
             }
             window.location.href = url.toString();
         }
+    </script>
+
+    <!-- ApexCharts: Request Volume Chart -->
+    <script>
+        (function () {
+            const labels = {{ chart_labels|safe }};
+            const counts = {{ chart_counts|safe }};
+
+            const options = {
+                series: [{ name: 'Requests', data: counts }],
+                chart: {
+                    type: 'bar',
+                    height: 220,
+                    background: 'transparent',
+                    toolbar: { show: false },
+                    animations: { enabled: true, easing: 'easeinout', speed: 600 }
+                },
+                plotOptions: {
+                    bar: {
+                        borderRadius: 6,
+                        columnWidth: '55%',
+                        distributed: false,
+                    }
+                },
+                dataLabels: { enabled: false },
+                xaxis: {
+                    categories: labels,
+                    labels: { style: { colors: '#6b7280', fontSize: '12px' } },
+                    axisBorder: { show: false },
+                    axisTicks: { show: false }
+                },
+                yaxis: {
+                    labels: {
+                        style: { colors: '#6b7280', fontSize: '12px' },
+                        formatter: (val) => Math.floor(val)
+                    },
+                    min: 0
+                },
+                grid: {
+                    borderColor: 'rgba(255,255,255,0.05)',
+                    strokeDashArray: 4,
+                    yaxis: { lines: { show: true } },
+                    xaxis: { lines: { show: false } }
+                },
+                fill: {
+                    type: 'gradient',
+                    gradient: {
+                        shade: 'dark',
+                        type: 'vertical',
+                        gradientToColors: ['#00f2fe'],
+                        stops: [0, 100]
+                    }
+                },
+                colors: ['#7f00ff'],
+                tooltip: {
+                    theme: 'dark',
+                    y: { formatter: (val) => val + ' requests' }
+                },
+                theme: { mode: 'dark' }
+            };
+
+            const chart = new ApexCharts(document.querySelector('#request-volume-chart'), options);
+            chart.render();
+        })();
     </script>
 
     <!-- Hidden Action Forms -->
