@@ -1334,9 +1334,22 @@ for chunk in response:
         }
 
         // Delete action
+        let keyIdToDelete = null;
+
         function confirmDelete(keyId) {
-            if (confirm('Are you sure you want to permanently delete this key?')) {
-                document.getElementById('delete-key-id').value = keyId;
+            keyIdToDelete = keyId;
+            document.getElementById('delete-confirm-modal').classList.add('show');
+        }
+
+        function closeDeleteConfirmModal() {
+            keyIdToDelete = null;
+            document.getElementById('delete-confirm-modal').classList.remove('show');
+        }
+
+        function executeDelete() {
+            if (keyIdToDelete) {
+                document.getElementById('delete-confirm-modal').classList.remove('show');
+                document.getElementById('delete-key-id').value = keyIdToDelete;
                 document.getElementById('form-delete-key').submit();
             }
         }
@@ -1512,6 +1525,22 @@ for chunk in response:
                 <button type="button" class="btn-action"
                     style="background: var(--primary); color: #000; font-weight: bold;" onclick="copyDetailsKey()">
                     <i class="fa-regular fa-copy" style="margin-right: 6px;"></i> Copy Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal Overlay -->
+    <div id="delete-confirm-modal" class="rename-modal">
+        <div class="rename-modal-content" style="max-width: 480px; background: #12132a; padding: 28px; border-radius: 16px; border: 1px solid var(--border);">
+            <h3 style="font-size: 1.3rem; font-weight: 600; color: #fff; margin: 0 0 16px 0;">Delete API key?</h3>
+            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; margin: 0 0 28px 0;">
+                Apps or services using this key will stop working. This action cannot be undone.
+            </p>
+            <div style="display: flex; justify-content: flex-end; align-items: center; gap: 16px;">
+                <button type="button" class="btn-action" style="background: transparent; border: none; color: #fff; font-weight: 500; cursor: pointer;" onclick="closeDeleteConfirmModal()">Cancel</button>
+                <button type="button" class="btn-action" style="background: #ef4444; color: #fff; font-weight: bold; padding: 10px 22px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;" onclick="executeDelete()">
+                    Delete <span style="font-family: sans-serif; font-size: 1.1rem; line-height: 1;">↵</span>
                 </button>
             </div>
         </div>
