@@ -180,6 +180,35 @@
             background: rgba(239, 68, 68, 0.03);
         }
 
+        .input-wrapper .validation-indicator {
+            left: auto;
+            right: 16px;
+            font-size: 1.1rem;
+            pointer-events: none;
+            display: none;
+        }
+
+        .input-wrapper .validation-indicator.loading {
+            display: block;
+            color: var(--primary);
+            animation: spin 1s linear infinite;
+        }
+
+        .input-wrapper .validation-indicator.success {
+            display: block;
+            color: var(--accent-success);
+        }
+
+        .input-wrapper .validation-indicator.error {
+            display: block;
+            color: var(--accent-error);
+        }
+
+        @keyframes spin {
+            from { transform: translateY(-50%) rotate(0deg); }
+            to { transform: translateY(-50%) rotate(360deg); }
+        }
+
         .input-wrapper input:focus + i {
             color: var(--primary);
         }
@@ -289,6 +318,7 @@
                     <div class="input-wrapper">
                         <input type="text" id="username" name="username" required placeholder="username" autocomplete="username" value="{{ username|default:'' }}" class="{% if 'username' in error_fields %}input-error{% endif %}">
                         <i class="fa-regular fa-user"></i>
+                        <i id="username-indicator" class="validation-indicator fa-solid"></i>
                     </div>
                 </div>
 
@@ -297,6 +327,7 @@
                     <div class="input-wrapper">
                         <input type="email" id="email" name="email" required placeholder="name@domain.com" autocomplete="email" value="{{ email|default:'' }}" class="{% if 'email' in error_fields %}input-error{% endif %}">
                         <i class="fa-regular fa-envelope"></i>
+                        <i id="email-indicator" class="validation-indicator fa-solid"></i>
                     </div>
                 </div>
 
@@ -346,10 +377,80 @@
             }
         }
 
-        // Clear error style on input change
-        document.querySelectorAll('.input-wrapper input').forEach(input => {
+        const fieldValidity = {
+            username: true,
+            email: true
+        };
+
+        function checkSubmitButton() {
+            const btn = document.querySelector('.btn-submit');
+            if (!fieldValidity.username || !fieldValidity.email) {
+                btn.disabled = true;
+                btn.style.opacity = '0.6';
+                btn.style.cursor = 'not-allowed';
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+            }
+        }
+
+        // Setup background validation for username and email
+        ['username', 'email'].forEach(fieldId => {
+            const input = document.getElementById(fieldId);
+            const indicator = document.getElementById(`${fieldId}-indicator`);
+            
             input.addEventListener('input', () => {
                 input.classList.remove('input-error');
+                indicator.className = 'validation-indicator fa-solid';
+                indicator.style.display = 'none';
+                fieldValidity[fieldId] = true;
+                checkSubmitButton();
+            });
+            
+            input.addEventListener('blur', () => {
+                const value = input.value.trim();
+                if (!value) return;
+                
+                // Show loader
+                indicator.style.display = 'block';
+                indicator.className = 'validation-indicator fa-solid fa-spinner loading';
+                
+                fetch(`/validate-field/?field=${fieldId}&value=${encodeURIComponent(value)}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        indicator.className = 'validation-indicator fa-solid';
+                        if (data.valid) {
+                            indicator.classList.add('fa-circle-check', 'success');
+                            input.classList.remove('input-error');
+                            fieldValidity[fieldId] = true;
+                        } else {
+                            indicator.classList.add('fa-circle-xmark', 'error');
+                            input.classList.add('input-error');
+                            fieldValidity[fieldId] = false;
+                            
+                            // Display validation error banner
+                            let alertEl = document.querySelector('.alert-error');
+                            if (!alertEl) {
+                                alertEl = document.createElement('div');
+                                alertEl.className = 'alert alert-error';
+                                alertEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> <span class="error-msg"></span>';
+                                const card = document.querySelector('.card');
+                                card.insertBefore(alertEl, card.firstChild);
+                            }
+                            alertEl.querySelector('.error-msg').innerText = data.message;
+                            alertEl.style.animation = 'none';
+                            alertEl.offsetHeight; // trigger reflow
+                            alertEl.style.animation = 'shake 0.5s ease-in-out';
+                        }
+                        checkSubmitButton();
+                    })
+                    .catch(err => {
+                        console.error('Field validation error:', err);
+                        indicator.style.display = 'none';
+                        fieldValidity[fieldId] = true;
+                        checkSubmitButton();
+                    });
             });
         });
 
@@ -371,6 +472,12 @@
                     errorMsg = 'Please fill in all required fields.';
                 }
             });
+            
+            // Double check background validations
+            if (!hasError && (!fieldValidity.username || !fieldValidity.email)) {
+                hasError = true;
+                errorMsg = !fieldValidity.username ? 'A user with this username already exists.' : 'A user with this email already exists.';
+            }
             
             if (!hasError && passwordInput.value !== confirmPasswordInput.value) {
                 passwordInput.classList.add('input-error');

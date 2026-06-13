@@ -41,9 +41,8 @@ class SignupView(View):
                 username=username,
                 password=password
             )
-            login(request, user)
-            messages.success(request, 'Welcome to DeepRouter!')
-            return redirect('dashboard')
+            messages.success(request, 'Account created successfully! Please sign in.')
+            return redirect('login')
         except Exception as e:
             messages.error(request, f'Error creating user: {str(e)}')
             return render(request, 'a_dashboard/signup.html', {'username': username, 'email': email})
