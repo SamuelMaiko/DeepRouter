@@ -1528,7 +1528,8 @@ console.log(response.choices[0].message.content);</code></pre>
                                 <span class="param-req">required</span>
                             </div>
                             <div class="param-desc">The target model ID. Supported values: <code>deepseek-chat</code>,
-                                <code>deepseek-reasoner</code>.</div>
+                                <code>deepseek-reasoner</code>.
+                            </div>
                         </div>
                         <div class="param-row">
                             <div class="param-meta">
@@ -1538,7 +1539,8 @@ console.log(response.choices[0].message.content);</code></pre>
                             </div>
                             <div class="param-desc">An array of message objects representing conversation history. Each
                                 object requires <code>role</code> ("system", "user", or "assistant") and
-                                <code>content</code> (string).</div>
+                                <code>content</code> (string).
+                            </div>
                         </div>
                         <div class="param-row">
                             <div class="param-meta">
@@ -1574,7 +1576,8 @@ console.log(response.choices[0].message.content);</code></pre>
                                 <span class="param-opt">optional</span>
                             </div>
                             <div class="param-desc">Enable integrated web search before answering. Defaults to
-                                <code>false</code>.</div>
+                                <code>false</code>.
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2226,9 +2229,8 @@ console.log(response.choices[0].message.content);`;
     <!-- ApexCharts: Request Volume Chart -->
     <script>
         (function () {
-            const labels = {{ chart_labels| safe
-        }};
-        const counts = {{ chart_counts| safe }};
+            const labels = {{ chart_labels|safe }};
+            const counts = {{ chart_counts|safe }};
 
         const options = {
             series: [{ name: 'Requests', data: counts }],
