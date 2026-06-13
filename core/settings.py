@@ -60,9 +60,21 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'core.wsgi.application'
 
+import sys
+
+# Force SQLite for testing to isolate from external/production database configs
+IS_TESTING = 'test' in sys.argv or any('pytest' in arg for arg in sys.argv)
+
 DB_ENGINE = env('DB_ENGINE', default='')
 
-if DB_ENGINE:
+if IS_TESTING:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+elif DB_ENGINE:
     DATABASES = {
         'default': {
             'ENGINE': DB_ENGINE,

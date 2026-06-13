@@ -38,7 +38,7 @@ Create a `.env` file by copying the example template:
 ```bash
 cp .env.example .env
 ```
-Edit `.env` to configure your `PROXY_API_KEY`, `SECRET_KEY`, and database settings.
+Edit `.env` to configure your `SECRET_KEY` and database settings.
 
 **For PostgreSQL / MySQL / other external databases**, configure the split DB variables:
 ```env
