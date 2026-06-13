@@ -268,9 +268,9 @@
             <form method="POST" action="{% url 'signup' %}">
                 {% csrf_token %}
                 <div class="form-group">
-                    <label for="full_name">FULL NAME</label>
+                    <label for="username">USERNAME</label>
                     <div class="input-wrapper">
-                        <input type="text" id="full_name" name="full_name" required placeholder="John Doe" autocomplete="name">
+                        <input type="text" id="username" name="username" required placeholder="username" autocomplete="username">
                         <i class="fa-regular fa-user"></i>
                     </div>
                 </div>
@@ -280,14 +280,6 @@
                     <div class="input-wrapper">
                         <input type="email" id="email" name="email" required placeholder="name@domain.com" autocomplete="email">
                         <i class="fa-regular fa-envelope"></i>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label for="phone_number">PHONE NUMBER (OPTIONAL)</label>
-                    <div class="input-wrapper">
-                        <input type="tel" id="phone_number" name="phone_number" placeholder="+1 (555) 000-0000" autocomplete="tel">
-                        <i class="fa-solid fa-phone"></i>
                     </div>
                 </div>
 

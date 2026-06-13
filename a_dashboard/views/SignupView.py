@@ -15,12 +15,11 @@ class SignupView(View):
             return redirect('dashboard')
             
         email = request.POST.get('email', '').strip().lower()
-        full_name = request.POST.get('full_name', '').strip()
-        phone_number = request.POST.get('phone_number', '').strip()
+        username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
         confirm_password = request.POST.get('confirm_password', '')
 
-        if not email or not full_name or not password:
+        if not email or not username or not password:
             messages.error(request, 'Please fill in all required fields.')
             return render(request, 'a_dashboard/signup.html')
 
@@ -36,12 +35,15 @@ class SignupView(View):
             messages.error(request, 'A user with this email already exists.')
             return render(request, 'a_dashboard/signup.html')
 
+        if CustomUser.objects.filter(username=username).exists():
+            messages.error(request, 'A user with this username already exists.')
+            return render(request, 'a_dashboard/signup.html')
+
         try:
             user = CustomUser.objects.create_user(
                 email=email,
-                password=password,
-                full_name=full_name,
-                phone_number=phone_number
+                username=username,
+                password=password
             )
             login(request, user)
             messages.success(request, 'Welcome to DeepRouter!')
