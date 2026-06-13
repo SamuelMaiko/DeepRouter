@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeepRouter Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --sidebar-bg: #11141e;
+            --panel-bg: rgba(25, 29, 41, 0.65);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary-glow: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+            --primary-hover: linear-gradient(135deg, #b866ff 0%, #7376ff 100%);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --accent-green: #10b981;
+            --accent-blue: #3b82f6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 280px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 2rem 1.5rem;
+            justify-content: space-between;
+        }
+
+        .brand-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 3rem;
+        }
+
+        .brand-logo {
+            width: 36px;
+            height: 36px;
+            background: var(--primary-glow);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #fff;
+            font-size: 1.25rem;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .brand-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #fff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            border-radius: 12px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.25s ease;
+            cursor: pointer;
+        }
+
+        .nav-item:hover {
+            color: #fff;
+            background-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-item.active {
+            color: #fff;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .user-email {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Main Content Styling */
+        .main-content {
+            flex-grow: 1;
+            padding: 3rem;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .header-title {
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 2rem;
+        }
+
+        /* Panels / Tab content */
+        .tab-panel {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Glass Panel */
+        .glass-card {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 2rem;
+        }
+
+        /* Keys Table UI */
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .panel-subtitle {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: var(--primary-glow);
+            color: #fff;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .keys-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .keys-table th {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .keys-table td {
+            padding: 1.25rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.95rem;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-badge.inactive {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .action-link {
+            color: #ef4444;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: opacity 0.25s ease;
+            cursor: pointer;
+        }
+
+        .action-link:hover {
+            opacity: 0.8;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .stat-val {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 30%, #9ca3af 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Docs Content */
+        .doc-section {
+            margin-bottom: 2.5rem;
+        }
+
+        .doc-section h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .doc-section p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Code Blocks styling */
+        .code-container {
+            background: #11141e;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #38bdf8;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-copy-btn {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .code-copy-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .param-table {
+            width: 100%;
+            margin-top: 1rem;
+            border-collapse: collapse;
+        }
+
+        .param-table th {
+            text-align: left;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .param-table td {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            font-size: 0.9rem;
+        }
+
+        .param-name {
+            font-family: monospace;
+            color: #a855f7;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div>
+            <div class="brand-container">
+                <div class="brand-logo">D</div>
+                <div class="brand-name">DeepRouter</div>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item active" onclick="switchTab('keys', this)">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 7a2 2 0 012 2m-2 4a2 2 0 012-2m-8 6h7a2 2 0 002-2V9a2 2 0 00-2-2h-7M5 11h3m-3 4h3m-6-8h6a2 2 0 012 2v10a2 2 0 01-2 2H2a2 2 0 01-2-2V9a2 2 0 012-2z"/></svg>
+                    API Keys
+                </li>
+                <li class="nav-item" onclick="switchTab('usage', this)">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z"/></svg>
+                    Usage
+                </li>
+                <li class="nav-item" onclick="switchTab('docs', this)">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.168.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.168.477-4.5 1.253"/></svg>
+                    Documentation
+                </li>
+            </ul>
+        </div>
+        <div class="user-profile">
+            <div class="avatar">A</div>
+            <div class="user-info">
+                <span class="user-name">Admin User</span>
+                <span class="user-email">admin@example.com</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Tab 1: API Keys -->
+        <div id="keys" class="tab-panel active">
+            <h2 class="header-title">API Keys</h2>
+            <div class="glass-card">
+                <div class="panel-header">
+                    <span class="panel-subtitle">Manage API Keys</span>
+                    <button class="btn-primary">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+                        Create New Key
+                    </button>
+                </div>
+                <table class="keys-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>API Key Prefix</th>
+                            <th>Created</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for key in mock_keys %}
+                        <tr>
+                            <td style="font-weight: 600;">{{ key.name }}</td>
+                            <td style="font-family: monospace; color: var(--text-muted);">{{ key.prefix }}</td>
+                            <td>{{ key.created_at }}</td>
+                            <td>
+                                <span class="status-badge {% if not key.is_active %}inactive{% endif %}">
+                                    Active
+                                </span>
+                            </td>
+                            <td><a class="action-link">Revoke</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2rem;">No keys found. Click "Create New Key" to generate one.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab 2: Usage -->
+        <div id="usage" class="tab-panel">
+            <h2 class="header-title">Usage & Performance</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">Total Requests (Billing Period)</span>
+                    <span class="stat-val">{{ mock_stats.total_requests }}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Request Success Rate</span>
+                    <span class="stat-val">{{ mock_stats.success_rate }}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Average Latency</span>
+                    <span class="stat-val">{{ mock_stats.average_latency }}</span>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <div class="panel-header">
+                    <span class="panel-subtitle">Traffic Overview</span>
+                </div>
+                <div style="height: 200px; display: flex; align-items: flex-end; justify-content: space-between; padding-top: 1rem; border-bottom: 1px solid var(--border-color);">
+                    <!-- CSS Mock bar charts -->
+                    <div style="width: 10%; height: 40%; background: var(--primary-glow); border-radius: 8px 8px 0 0;" title="June 8: 150 reqs"></div>
+                    <div style="width: 10%; height: 55%; background: var(--primary-glow); border-radius: 8px 8px 0 0;" title="June 9: 220 reqs"></div>
+                    <div style="width: 10%; height: 45%; background: var(--primary-glow); border-radius: 8px 8px 0 0;" title="June 10: 180 reqs"></div>
+                    <div style="width: 10%; height: 75%; background: var(--primary-glow); border-radius: 8px 8px 0 0;" title="June 11: 310 reqs"></div>
+                    <div style="width: 10%; height: 90%; background: var(--primary-glow); border-radius: 8px 8px 0 0;" title="June 12: 410 reqs"></div>
+                    <div style="width: 10%; height: 60%; background: var(--primary-glow); border-radius: 8px 8px 0 0;" title="June 13: 272 reqs"></div>
+                </div>
+                <div style="display: flex; justify-content: space-between; padding-top: 0.75rem; color: var(--text-muted); font-size: 0.8rem;">
+                    <span>June 8</span>
+                    <span>June 9</span>
+                    <span>June 10</span>
+                    <span>June 11</span>
+                    <span>June 12</span>
+                    <span>June 13</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Documentation -->
+        <div id="docs" class="tab-panel">
+            <h2 class="header-title">API Documentation</h2>
+
+            <div class="glass-card">
+                <div class="doc-section">
+                    <h3>Authentication</h3>
+                    <p>All API requests to the DeepRouter proxy require your custom API Key passed inside the standard HTTP `Authorization` header as a Bearer token.</p>
+                    <div class="code-container">
+                        <button class="code-copy-btn">Copy</button>
+                        Authorization: Bearer ds-live-[your-key-here]
+                    </div>
+                </div>
+
+                <div class="doc-section">
+                    <h3>Chat Completion Endpoint</h3>
+                    <p>Create streaming completions compatible with standard OpenAI client libraries by targeting the completions route.</p>
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.75rem;">
+                        <span style="background: var(--accent-blue); color: #fff; font-size: 0.8rem; font-weight: 700; padding: 0.25rem 0.5rem; border-radius: 4px;">POST</span>
+                        <span style="font-family: monospace; font-size: 0.9rem;">/v1/chat/completions</span>
+                    </div>
+
+                    <div class="code-container">
+                        <button class="code-copy-btn">Copy</button>
+                        curl -X POST http://localhost:3000/v1/chat/completions \<br>
+                        &nbsp;&nbsp;-H "Authorization: Bearer ds-live-..." \<br>
+                        &nbsp;&nbsp;-H "Content-Type: application/json" \<br>
+                        &nbsp;&nbsp;-d '{<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;"model": "deepseek-chat",<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;"session_id": "optional-custom-session-id",<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;"messages": [{"role": "user", "content": "Explain AI in one sentence."}],<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;"stream": true<br>
+                        &nbsp;&nbsp;}'
+                    </div>
+
+                    <table class="param-table">
+                        <thead>
+                            <tr>
+                                <th>Parameter</th>
+                                <th>Type</th>
+                                <th>Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="param-name">model</td>
+                                <td>string</td>
+                                <td>The model to query. Can be `deepseek-chat` or `deepseek-reasoner`.</td>
+                            </tr>
+                            <tr>
+                                <td class="param-name">messages</td>
+                                <td>array</td>
+                                <td>List of prompt/reply message objects.</td>
+                            </tr>
+                            <tr>
+                                <td class="param-name">session_id</td>
+                                <td>string</td>
+                                <td>Optional. Unique identifier to save context and manage threads automatically in the PostgreSQL backend.</td>
+                            </tr>
+                            <tr>
+                                <td class="param-name">stream</td>
+                                <td>boolean</td>
+                                <td>Optional. Toggles SSE chunk streaming (default: true).</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId, element) {
+            // Remove active classes
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.remove('active'));
+
+            // Set current tab active
+            element.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+    </script>
+</body>
+</html>
