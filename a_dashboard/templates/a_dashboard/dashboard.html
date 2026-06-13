@@ -855,12 +855,12 @@
             </div>
 
             <!-- Keys list card -->
-            <div class="card-container">
+            <div class="card-container" style="min-height: 380px;">
                 <div class="card-header-inner">
                     <h2>Active Access Keys</h2>
                 </div>
 
-                <div class="keys-table-container">
+                <div class="keys-table-container" style="min-height: 260px;">
                     {% if api_keys %}
                         <table class="keys-table">
                             <thead>
@@ -894,9 +894,6 @@
                                                     <div id="dropdown-{{ key.id }}" class="dropdown-menu">
                                                         <a class="dropdown-item" onclick="openRenameModal('{{ key.id }}', '{{ key.name }}')">
                                                             <i class="fa-solid fa-pen" style="font-size: 0.8rem; opacity: 0.8;"></i> Rename API key
-                                                        </a>
-                                                        <a class="dropdown-item" onclick="submitToggle('{{ key.id }}')">
-                                                            <i class="fa-solid fa-power-off" style="font-size: 0.8rem; opacity: 0.8;"></i> {% if key.is_active %}Deactivate key{% else %}Activate key{% endif %}
                                                         </a>
                                                         <a class="dropdown-item delete" onclick="confirmDelete('{{ key.id }}')">
                                                             <i class="fa-regular fa-trash-can" style="font-size: 0.8rem; opacity: 0.8;"></i> Delete key
