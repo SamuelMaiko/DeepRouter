@@ -1,5 +1,6 @@
 import json
 import logging
+import threading
 from django.http import StreamingHttpResponse, JsonResponse
 from rest_framework.views import APIView
 from rest_framework import status
@@ -218,8 +219,20 @@ class ChatCompletionsView(APIView):
                 completion_tokens=ct,
                 total_tokens=pt + ct
             )
+            if not chat_session:
+                self._cleanup_stateless_session(api, ds_chat_session_id)
 
         return StreamingHttpResponse(event_generator(), content_type="text/event-stream")
+
+    @staticmethod
+    def _cleanup_stateless_session(api, ds_chat_session_id: str) -> None:
+        def _run():
+            try:
+                api.delete_chat_session(ds_chat_session_id)
+            except Exception as exc:
+                log.warning("Failed to delete stateless DeepSeek session %s: %s", ds_chat_session_id, exc)
+
+        threading.Thread(target=_run, daemon=True).start()
 
     def _block_response(self, api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj, *, tools=None):
         import uuid
@@ -286,6 +299,9 @@ class ChatCompletionsView(APIView):
         message_payload = {"role": "assistant", "content": content_out}
         if parsed_calls:
             message_payload["tool_calls"] = parsed_calls
+
+        if not chat_session:
+            self._cleanup_stateless_session(api, ds_chat_session_id)
 
         return JsonResponse({
             "id": "chatcmpl-" + uuid.uuid4().hex,

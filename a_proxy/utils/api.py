@@ -175,6 +175,16 @@ class DeepSeekAPI:
         except KeyError:
             raise APIError("Invalid session creation response format from server")
 
+    def delete_chat_session(self, chat_session_id: str) -> None:
+        """Delete a DeepSeek chat session (best-effort cleanup for stateless calls)."""
+        if not chat_session_id:
+            return
+        self._make_request(
+            'POST',
+            '/chat_session/delete',
+            {'chat_session_id': chat_session_id},
+        )
+
     def chat_completion(self,
                         chat_session_id: str,
                         prompt: str,

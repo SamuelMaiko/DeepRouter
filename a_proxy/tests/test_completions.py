@@ -81,6 +81,7 @@ class TestChatCompletionsView:
         # Assert database updated timestamps
         self.ds_token.refresh_from_db()
         assert self.ds_token.last_used_at is not None
+        mock_api_instance.delete_chat_session.assert_called_once_with('ds-session-123')
 
     @patch('a_proxy.views.ChatCompletionsView.DeepSeekAPI')
     def test_blocking_tool_calls_and_full_messages_serialization(self, mock_api_class, client):
