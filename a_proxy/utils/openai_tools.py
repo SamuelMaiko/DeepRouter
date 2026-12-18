@@ -42,7 +42,7 @@ def _format_tools_block(tools: list[dict[str, Any]], tool_choice: Any) -> str:
     lines.extend([
         '',
         'TOOL CALLING FORMAT (STRICT):',
-        '1. To call one or more tools, output ONLY a <tool_calls>...</tool_calls> XML block containing a valid JSON array of {"name": "<tool_name>", "arguments": {<args>}} objects.',
+        '1. To call one or more tools, output ONLY a <tool_calls>...</tool_calls> XML block containing a valid JSON array of {"name": "<tool_name>", "arguments": {<args>}} objects, always closing with }]</tool_calls>.',
         '   Example: <tool_calls>[{"name": "query_data", "arguments": {"entity": "accounts"}}]</tool_calls>',
         '2. Do NOT wrap <tool_calls> in markdown or add prose before/after it when calling tools.',
         '3. If no tool is needed, reply directly to the user in plain text without <tool_calls>.',
@@ -116,11 +116,70 @@ def build_prompt(
     return '\n\n'.join(parts)
 
 
+def _repair_json_brackets(raw_json: str) -> str:
+    """Close missing trailing brackets/braces for common LLM JSON typos (e.g. [{...}} -> [{...}])."""
+    s = raw_json.strip()
+    stack: list[str] = []
+    in_str = False
+    escape = False
+    for ch in s:
+        if escape:
+            escape = False
+            continue
+        if ch == '\\' and in_str:
+            escape = True
+            continue
+        if ch == '"':
+            in_str = not in_str
+            continue
+        if in_str:
+            continue
+        if ch == '{':
+            stack.append('}')
+        elif ch == '[':
+            stack.append(']')
+        elif ch in ('}', ']'):
+            if stack and stack[-1] == ch:
+                stack.pop()
+            elif stack and ch == '}' and stack[-1] == ']':
+                # Common DeepSeek typo: closed array with '}' instead of ']' (e.g. ...}})
+                s = s[:-1] if s.endswith('}') else s
+                break
+    # Recompute exact unclosed stack cleanly
+    stack2: list[str] = []
+    in_str = False
+    escape = False
+    for ch in s:
+        if escape:
+            escape = False
+            continue
+        if ch == '\\' and in_str:
+            escape = True
+            continue
+        if ch == '"':
+            in_str = not in_str
+            continue
+        if in_str:
+            continue
+        if ch == '{':
+            stack2.append('}')
+        elif ch == '[':
+            stack2.append(']')
+        elif ch in ('}', ']') and stack2 and stack2[-1] == ch:
+            stack2.pop()
+    if stack2:
+        s = s + ''.join(reversed(stack2))
+    return s
+
+
 def _coerce_tool_calls(raw_json: str, valid_names: set[str]) -> list[dict[str, Any]] | None:
     try:
         data = json.loads(raw_json)
     except Exception:
-        return None
+        try:
+            data = json.loads(_repair_json_brackets(raw_json))
+        except Exception:
+            return None
 
     if isinstance(data, dict):
         if 'tool_calls' in data and isinstance(data['tool_calls'], list):

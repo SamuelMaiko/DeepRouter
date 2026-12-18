@@ -136,3 +136,33 @@ class TestChatCompletionsView:
             'data': {'biz_data': {'chat_session': {'id': 'nested-sid-99'}}},
         }):
             assert api.create_chat_session() == 'nested-sid-99'
+
+    def test_parse_tool_calls_repairs_missing_closing_bracket(self):
+        from a_proxy.utils.openai_tools import parse_tool_calls
+
+        tools = [{'type': 'function', 'function': {'name': 'query_data', 'parameters': {}}}]
+        broken = '<tool_calls>[{"name": "query_data", "arguments": {"entity": "transactions", "limit": 50}}</tool_calls>'
+        content, calls, finish = parse_tool_calls(broken, tools)
+        assert finish == 'tool_calls'
+        assert content is None
+        assert calls and calls[0]['function']['name'] == 'query_data'
+
+    @patch('a_proxy.views.ChatCompletionsView.DeepSeekAPI')
+    def test_null_last_used_token_is_picked_first_in_rotation(self, mock_api_class, client):
+        token2 = DeepSeekToken.objects.create(token_value='second-never-used-token', is_active=True, last_used_at=None)
+        mock_api = MagicMock()
+        mock_api_class.return_value = mock_api
+        mock_api.create_chat_session.return_value = 'ds-rot-1'
+        mock_api.chat_completion.return_value = [{'type': 'content', 'content': 'ok'}, {'type': 'complete'}]
+
+        headers = {'HTTP_AUTHORIZATION': f'Bearer {self.raw_key}'}
+        resp = client.post(
+            self.url,
+            {'model': 'deepseek-chat', 'messages': [{'role': 'user', 'content': 'hi'}], 'stream': False},
+            content_type='application/json',
+            **headers,
+        )
+        assert resp.status_code == 200
+        mock_api_class.assert_called_once_with('second-never-used-token')
+        token2.refresh_from_db()
+        assert token2.last_used_at is not None

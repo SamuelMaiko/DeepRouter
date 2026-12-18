@@ -1,6 +1,7 @@
 import json
 import logging
 import threading
+from django.db.models import F
 from django.http import StreamingHttpResponse, JsonResponse
 from rest_framework.views import APIView
 from rest_framework import status
@@ -69,8 +70,12 @@ class ChatCompletionsView(APIView):
 
         # If no session or no assigned token, we must assign a DeepSeek token from the pool
         if not ds_token_obj:
-            # Get an active token, ordered by last_used_at (least recently used)
-            ds_token_obj = DeepSeekToken.objects.filter(is_active=True).order_by('last_used_at').first()
+            # Get an active token, prioritizing never-used (NULL) tokens, then least-recently-used
+            ds_token_obj = (
+                DeepSeekToken.objects.filter(is_active=True)
+                .order_by(F('last_used_at').asc(nulls_first=True), 'id')
+                .first()
+            )
             if not ds_token_obj:
                 return JsonResponse({"error": {"message": "No active DeepSeek account tokens available in pool", "type": "server_error"}}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
 
