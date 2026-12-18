@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 from rest_framework import status
 from a_proxy.models import APIKey, DeepSeekToken, ConversationSession
 from a_proxy.utils.api import DeepSeekAPI
+from a_proxy.utils.openai_tools import build_prompt, parse_tool_calls
 
 log = logging.getLogger("ds-proxy")
 
@@ -44,12 +45,15 @@ class ChatCompletionsView(APIView):
         )
         search = body.get("search", False)
         session_id = body.get("session_id")
+        tools = body.get("tools") or []
+        tool_choice = body.get("tool_choice")
 
-        raw_prompt = messages[-1].get("content", "") if messages else ""
-        if isinstance(raw_prompt, list):
-            prompt = "\n".join(p["text"] for p in raw_prompt if p.get("type") == "text")
-        else:
-            prompt = raw_prompt or " "
+        prompt = build_prompt(
+            messages,
+            tools=tools,
+            tool_choice=tool_choice,
+            stateful=bool(session_id and not tools),
+        )
 
         # 3. Retrieve or assign conversation session
         chat_session = None
@@ -100,11 +104,11 @@ class ChatCompletionsView(APIView):
         parent_id = chat_session.parent_message_id if chat_session else None
 
         if stream:
-            return self._stream_response(api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj)
+            return self._stream_response(api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj, tools=tools)
         else:
-            return self._block_response(api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj)
+            return self._block_response(api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj, tools=tools)
 
-    def _stream_response(self, api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj):
+    def _stream_response(self, api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj, *, tools=None):
         import uuid
         import time
         from a_proxy.models import APIRequestLog
@@ -145,18 +149,19 @@ class ChatCompletionsView(APIView):
                         continue
 
                     accumulated_chunks.append(text)
-                    chunk_data = {
-                        "id": rid,
-                        "object": "chat.completion.chunk",
-                        "created": created,
-                        "model": model,
-                        "choices": [{
-                            "index": 0,
-                            "delta": {"content": text},
-                            "finish_reason": None
-                        }]
-                    }
-                    yield f"data: {json.dumps(chunk_data)}\n\n"
+                    if not tools:
+                        chunk_data = {
+                            "id": rid,
+                            "object": "chat.completion.chunk",
+                            "created": created,
+                            "model": model,
+                            "choices": [{
+                                "index": 0,
+                                "delta": {"content": text},
+                                "finish_reason": None
+                            }]
+                        }
+                        yield f"data: {json.dumps(chunk_data)}\n\n"
 
             except Exception as e:
                 latency = int((time.time() - start_time) * 1000)
@@ -176,8 +181,26 @@ class ChatCompletionsView(APIView):
                 yield f"data: {json.dumps({'error': {'message': str(e), 'type': 'upstream_error'}})}\n\n"
                 return
 
-            # Stop payload
-            yield f"data: {json.dumps({'id': rid, 'object': 'chat.completion.chunk', 'created': created, 'model': model, 'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}]})}\n\n"
+            # Stop / tool_calls payload
+            finish_reason = "stop"
+            if tools:
+                full_answer = "".join(accumulated_chunks)
+                text_out, parsed_calls, finish_reason = parse_tool_calls(full_answer, tools)
+                if parsed_calls:
+                    delta_calls = [
+                        {
+                            "index": idx,
+                            "id": tc["id"],
+                            "type": "function",
+                            "function": tc["function"],
+                        }
+                        for idx, tc in enumerate(parsed_calls)
+                    ]
+                    yield f"data: {json.dumps({'id': rid, 'object': 'chat.completion.chunk', 'created': created, 'model': model, 'choices': [{'index': 0, 'delta': {'tool_calls': delta_calls}, 'finish_reason': None}]})}\n\n"
+                elif text_out:
+                    yield f"data: {json.dumps({'id': rid, 'object': 'chat.completion.chunk', 'created': created, 'model': model, 'choices': [{'index': 0, 'delta': {'content': text_out}, 'finish_reason': None}]})}\n\n"
+
+            yield f"data: {json.dumps({'id': rid, 'object': 'chat.completion.chunk', 'created': created, 'model': model, 'choices': [{'index': 0, 'delta': {}, 'finish_reason': finish_reason}]})}\n\n"
             yield "data: [DONE]\n\n"
 
             # Log success
@@ -198,7 +221,7 @@ class ChatCompletionsView(APIView):
 
         return StreamingHttpResponse(event_generator(), content_type="text/event-stream")
 
-    def _block_response(self, api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj):
+    def _block_response(self, api, chat_session, ds_chat_session_id, parent_id, prompt, model, thinking, search, user, api_key_obj, *, tools=None):
         import uuid
         import time
         from a_proxy.models import APIRequestLog
@@ -243,6 +266,7 @@ class ChatCompletionsView(APIView):
             return JsonResponse({"error": {"message": str(e), "type": "upstream_error"}}, status=status.HTTP_502_BAD_GATEWAY)
 
         answer = "".join(parts)
+        content_out, parsed_calls, finish_reason = parse_tool_calls(answer, tools)
         pt = int(len(prompt.split()) * 1.3)
         ct = int(len(answer.split()) * 1.3)
         latency = int((time.time() - start_time) * 1000)
@@ -259,6 +283,10 @@ class ChatCompletionsView(APIView):
             total_tokens=pt + ct
         )
 
+        message_payload = {"role": "assistant", "content": content_out}
+        if parsed_calls:
+            message_payload["tool_calls"] = parsed_calls
+
         return JsonResponse({
             "id": "chatcmpl-" + uuid.uuid4().hex,
             "object": "chat.completion",
@@ -266,8 +294,8 @@ class ChatCompletionsView(APIView):
             "model": model,
             "choices": [{
                 "index": 0,
-                "message": {"role": "assistant", "content": answer},
-                "finish_reason": "stop"
+                "message": message_payload,
+                "finish_reason": finish_reason,
             }],
             "usage": {
                 "prompt_tokens": pt,

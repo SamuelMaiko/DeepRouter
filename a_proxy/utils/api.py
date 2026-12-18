@@ -168,7 +168,10 @@ class DeepSeekAPI:
                 '/chat_session/create',
                 {'character_id': None}
             )
-            return response['data']['biz_data']['id']
+            biz_data = response['data']['biz_data']
+            if 'id' in biz_data:
+                return biz_data['id']
+            return biz_data['chat_session']['id']
         except KeyError:
             raise APIError("Invalid session creation response format from server")
 

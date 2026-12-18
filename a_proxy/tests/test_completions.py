@@ -81,3 +81,57 @@ class TestChatCompletionsView:
         # Assert database updated timestamps
         self.ds_token.refresh_from_db()
         assert self.ds_token.last_used_at is not None
+
+    @patch('a_proxy.views.ChatCompletionsView.DeepSeekAPI')
+    def test_blocking_tool_calls_and_full_messages_serialization(self, mock_api_class, client):
+        import json as _json
+
+        mock_api_instance = MagicMock()
+        mock_api_class.return_value = mock_api_instance
+        mock_api_instance.create_chat_session.return_value = 'ds-session-tools'
+        mock_api_instance.chat_completion.return_value = [
+            {'type': 'ready', 'response_message_id': 'msg-t1'},
+            {'type': 'content', 'content': '<tool_calls>[{"name": "calculate", "arguments": {"expression": "2+2"}}]</tool_calls>'},
+            {'type': 'complete'},
+        ]
+
+        headers = {'HTTP_AUTHORIZATION': f'Bearer {self.raw_key}'}
+        data = {
+            'model': 'deepseek-chat',
+            'messages': [
+                {'role': 'system', 'content': 'Be concise.'},
+                {'role': 'user', 'content': 'What is 2+2?'},
+            ],
+            'tools': [{
+                'type': 'function',
+                'function': {
+                    'name': 'calculate',
+                    'description': 'Evaluate math',
+                    'parameters': {'type': 'object', 'properties': {'expression': {'type': 'string'}}},
+                },
+            }],
+            'stream': False,
+        }
+        response = client.post(self.url, data, content_type='application/json', **headers)
+        assert response.status_code == 200
+        res_json = response.json()
+        choice = res_json['choices'][0]
+        assert choice['finish_reason'] == 'tool_calls'
+        assert choice['message']['content'] is None
+        tc = choice['message']['tool_calls'][0]
+        assert tc['function']['name'] == 'calculate'
+        assert _json.loads(tc['function']['arguments']) == {'expression': '2+2'}
+
+        sent_prompt = mock_api_instance.chat_completion.call_args.kwargs['prompt']
+        assert 'Be concise.' in sent_prompt
+        assert 'AVAILABLE TOOLS' in sent_prompt
+
+    def test_create_chat_session_supports_nested_chat_session_id(self):
+        from a_proxy.utils.api import DeepSeekAPI
+
+        api = DeepSeekAPI('tok-test')
+        with patch.object(api, '_make_request', return_value={
+            'code': 0,
+            'data': {'biz_data': {'chat_session': {'id': 'nested-sid-99'}}},
+        }):
+            assert api.create_chat_session() == 'nested-sid-99'
