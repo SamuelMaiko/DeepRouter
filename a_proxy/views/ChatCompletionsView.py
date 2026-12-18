@@ -37,7 +37,7 @@ class ChatCompletionsView(APIView):
         body = request.data
         messages = body.get("messages", [])
         model = body.get("model", "deepseek-chat")
-        stream = body.get("stream", True)
+        stream = bool(body.get("stream", False))
         thinking = (
             body.get("thinking", False) or
             body.get("deepThink", False) or
