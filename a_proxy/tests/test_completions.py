@@ -166,3 +166,31 @@ class TestChatCompletionsView:
         mock_api_class.assert_called_once_with('second-never-used-token')
         token2.refresh_from_db()
         assert token2.last_used_at is not None
+
+    def test_parse_dsml_tool_calls_fallback(self):
+        import json
+        from a_proxy.utils.openai_tools import parse_tool_calls
+
+        tools = [
+            {'type': 'function', 'function': {'name': 'search_conversation_history', 'parameters': {}}},
+            {'type': 'function', 'function': {'name': 'search_memory', 'parameters': {}}},
+        ]
+        dsml = (
+            '<｜｜DSML｜｜ calls>\n'
+            '<｜｜DSML｜｜ invoke name="search_conversation_history">\n'
+            '<｜｜DSML｜｜ parameter name="query" string="true">weekly expense account</｜｜DSML｜｜ parameter>\n'
+            '<｜｜DSML｜｜ parameter name="limit" string="false">10</｜｜DSML｜｜ parameter>\n'
+            '</｜｜DSML｜｜ invoke>\n'
+            '<｜｜DSML｜｜ invoke name="search_memory">\n'
+            '<｜｜DSML｜｜ parameter name="query" string="true">weekly expense</｜｜DSML｜｜ parameter>\n'
+            '</｜｜DSML｜｜ invoke>\n'
+            '</｜｜DSML｜｜ calls>'
+        )
+        content, calls, finish = parse_tool_calls(dsml, tools)
+        assert finish == 'tool_calls'
+        assert content is None
+        assert len(calls) == 2
+        assert calls[0]['function']['name'] == 'search_conversation_history'
+        assert json.loads(calls[0]['function']['arguments']) == {'query': 'weekly expense account', 'limit': 10}
+        assert calls[1]['function']['name'] == 'search_memory'
+        assert json.loads(calls[1]['function']['arguments']) == {'query': 'weekly expense'}

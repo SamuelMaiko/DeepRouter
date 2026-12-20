@@ -218,6 +218,49 @@ def _coerce_tool_calls(raw_json: str, valid_names: set[str]) -> list[dict[str, A
     return out or None
 
 
+_DSML_INVOKE_RE = re.compile(
+    r'<[｜|]+DSML[｜|]+\s*invoke\s+name="([^"]+)"[^>]*>([\s\S]*?)</[｜|]+DSML[｜|]+\s*invoke>',
+    re.IGNORECASE,
+)
+_DSML_PARAM_RE = re.compile(
+    r'<[｜|]+DSML[｜|]+\s*parameter\s+name="([^"]+)"(?:\s+string="(true|false)")?[^>]*>([\s\S]*?)</[｜|]+DSML[｜|]+\s*parameter>',
+    re.IGNORECASE,
+)
+
+
+def _parse_dsml_tool_calls(answer: str, valid_names: set[str]) -> list[dict[str, Any]] | None:
+    """Parse DeepSeek's native <｜DSML｜ calls> fallback format into OpenAI tool_calls."""
+    if 'DSML' not in answer:
+        return None
+    out: list[dict[str, Any]] = []
+    for inv_match in _DSML_INVOKE_RE.finditer(answer):
+        name = inv_match.group(1).strip()
+        if name not in valid_names:
+            continue
+        body = inv_match.group(2)
+        args: dict[str, Any] = {}
+        for p_match in _DSML_PARAM_RE.finditer(body):
+            p_name = p_match.group(1).strip()
+            is_str = (p_match.group(2) or '').lower() == 'true'
+            raw_val = p_match.group(3).strip()
+            if is_str:
+                args[p_name] = raw_val
+            else:
+                try:
+                    args[p_name] = json.loads(raw_val)
+                except Exception:
+                    args[p_name] = raw_val
+        out.append({
+            'id': f'call_{uuid.uuid4().hex[:24]}',
+            'type': 'function',
+            'function': {
+                'name': name,
+                'arguments': json.dumps(args),
+            },
+        })
+    return out or None
+
+
 def parse_tool_calls(
     answer: str, tools: list[dict[str, Any]] | None
 ) -> tuple[str | None, list[dict[str, Any]] | None, str]:
@@ -231,6 +274,10 @@ def parse_tool_calls(
         calls = _coerce_tool_calls(m.group(1), valid_names)
         if calls:
             return None, calls, 'tool_calls'
+
+    dsml_calls = _parse_dsml_tool_calls(answer, valid_names)
+    if dsml_calls:
+        return None, dsml_calls, 'tool_calls'
 
     stripped = answer.strip()
     if stripped.startswith('```'):
